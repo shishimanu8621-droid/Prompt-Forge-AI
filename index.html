@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptForge AI 2.0 — Hindi, Hinglish &amp; English Prompt Architect</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#060913',
+              900: '#0b1120',
+              850: '#111827',
+              800: '#172033',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #060913;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #28354d; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4e70; }
+    .bg-forge-grid {
+      background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-step-in {
+      animation: fadeSlideUp 0.32s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-obsidian-950 text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-cyan-200 min-h-screen flex flex-col">
+
+  <!-- Ambient Background Glows -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10" aria-hidden="true">
+    <div class="absolute inset-0 bg-forge-grid opacity-60"></div>
+    <div class="absolute -top-36 -left-36 w-[28rem] h-[28rem] bg-indigo-600/20 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/4 -right-32 w-[26rem] h-[26rem] bg-cyan-500/15 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 left-1/3 w-[32rem] h-80 bg-violet-600/10 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-obsidian-950/85 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 p-[1px] shadow-lg shadow-indigo-500/25">
+            <div class="w-full h-full bg-obsidian-900 rounded-[11px] flex items-center justify-center">
+              <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+                <path d="M17 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z"></path>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <span class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-cyan-300 bg-clip-text text-transparent">
+              PromptForge AI 2.0
+            </span>
+            <p class="text-[11px] text-slate-400 hidden sm:block">
+              Hindi • Hinglish • English
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="toggleHistoryDrawer(true)"
+          class="px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs sm:text-sm font-medium transition-all flex items-center gap-2"
+        >
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>History</span>
+          <span id="history-count-pill" class="px-1.5 py-0.5 text-[11px] rounded-full bg-indigo-500/20 text-indigo-300 font-semibold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3-STEP PROGRESS BAR -->
+  <div class="max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+    <div class="grid grid-cols-3 gap-2 sm:gap-4 p-2 rounded-2xl bg-slate-900/75 border border-slate-800/90 backdrop-blur-xl">
+      <button
+        type="button"
+        id="step-pill-1"
+        onclick="goToStep(1)"
+        class="flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2.5 rounded-xl bg-indigo-600/20 border border-indigo-500/50 text-white text-xs sm:text-sm font-bold transition-all"
+      >
+        <span class="w-6 h-6 rounded-lg bg-indigo-500 text-white flex items-center justify-center text-xs font-extrabold shrink-0">1</span>
+        <span class="truncate">Basic Idea</span>
+      </button>
+
+      <button
+        type="button"
+        id="step-pill-2"
+        onclick="goToStep(2)"
+        disabled
+        class="flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-slate-500 text-xs sm:text-sm font-semibold transition-all disabled:cursor-not-allowed"
+      >
+        <span class="w-6 h-6 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center text-xs font-extrabold shrink-0">2</span>
+        <span class="truncate">Smart Questions</span>
+      </button>
+
+      <button
+        type="button"
+        id="step-pill-3"
+        onclick="goToStep(3)"
+        disabled
+        class="flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-slate-500 text-xs sm:text-sm font-semibold transition-all disabled:cursor-not-allowed"
+      >
+        <span class="w-6 h-6 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center text-xs font-extrabold shrink-0">3</span>
+        <span class="truncate">Master Prompt</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-5 pb-16">
+
+    <!-- STEP 1 -->
+    <section id="step-1-container" class="animate-step-in space-y-6">
+      <div class="text-center max-w-2xl mx-auto pt-1">
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+          Apna Normal Idea Likhein
+        </h1>
+      </div>
+
+      <div class="p-5 sm:p-7 rounded-2xl bg-slate-900/80 backdrop-blur-xl border border-slate-800 shadow-2xl space-y-6">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <label for="raw-prompt-input" class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/35 flex items-center justify-center text-xs font-extrabold">1</span>
+              <span>Aap AI se kya karwana chahte hain?</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <span id="live-lang-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-medium">
+                Auto-Detect
+              </span>
+              <button type="button" onclick="clearRawInput()" class="text-xs text-slate-400 hover:text-rose-300 px-2 py-0.5 rounded hover:bg-slate-800">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="raw-prompt-input"
+            rows="3"
+            placeholder="Example: मुझे अपने बिज़नेस के लिए एक वेबसाइट बनानी है... ya 'mujhe gym ke liye diet plan chahiye'"
+            class="w-full p-4 rounded-xl bg-obsidian-950/90 border border-slate-700/80 text-slate-100 placeholder-slate-500 text-sm sm:text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+          ></textarea>
+
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-semibold text-slate-400">Quick Examples:</span>
+            <button
+              type="button"
+              onclick="fillExample('मुझे अपने कपड़े के बिज़नेस के लिए एक वेबसाइट बनानी है', 'Website & App Builder', 'Hindi')"
+              class="text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-indigo-600/25 border border-slate-700 hover:border-indigo-500/50 text-slate-200 transition-all"
+            >
+              हिंदी: बिज़नेस वेबसाइट बनानी है
+            </button>
+            <button
+              type="button"
+              onclick="fillExample('mujhe youtube channel ke liye viral tech video script likhwani hai', 'Content & YouTube Agent', 'Hinglish')"
+              class="text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-cyan-600/25 border border-slate-700 hover:border-cyan-500/50 text-slate-200 transition-all"
+            >
+              Hinglish: YouTube video script
+            </button>
+            <button
+              type="button"
+              onclick="fillExample('mujhe whatsapp aur google sheets ko connect karke leads save karni hain', 'Automation Agent', 'Hinglish')"
+              class="text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-emerald-600/25 border border-slate-700 hover:border-emerald-500/50 text-slate-200 transition-all"
+            >
+              Hinglish: WhatsApp Automation
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-sm font-bold text-white flex items-center gap-2 mb-2.5">
+            <span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/35 flex items-center justify-center text-xs font-extrabold">2</span>
+            <span>Sawaal kis bhasha mein chahiye?</span>
+          </label>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button
+              type="button"
+              data-qlang="Hinglish"
+              onclick="selectQuestionLang('Hinglish')"
+              class="qlang-btn py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition-all bg-indigo-600/20 border-indigo-500 text-white"
+            >
+              Hinglish
+            </button>
+            <button
+              type="button"
+              data-qlang="Hindi"
+              onclick="selectQuestionLang('Hindi')"
+              class="qlang-btn py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-semibold transition-all bg-obsidian-950/80 border-slate-800 text-slate-300 hover:border-slate-700"
+            >
+              हिंदी
+            </button>
+            <button
+              type="button"
+              data-qlang="English"
+              onclick="selectQuestionLang('English')"
+              class="qlang-btn py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-semibold transition-all bg-obsidian-950/80 border-slate-800 text-slate-300 hover:border-slate-700"
+            >
+              English
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-sm font-bold text-white flex items-center gap-2 mb-3">
+            <span class="w-6 h-6 rounded-lg bg-violet-500/20 text-violet-300 border border-violet-500/35 flex items-center justify-center text-xs font-extrabold">3</span>
+            <span>Aap yeh prompt kis AI Agent mein use karenge?</span>
+          </label>
+          <div id="agent-selector-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <button
+          id="analyze-btn"
+          type="button"
+          onclick="analyzeAndAskQuestions()"
+          class="w-full py-4 px-6 rounded-xl font-extrabold text-sm sm:text-base text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 hover:from-indigo-500 hover:via-violet-500 hover:to-cyan-500 shadow-lg shadow-indigo-500/25 hover:shadow-cyan-500/30 transition-all flex items-center justify-center gap-2.5"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          <span>Analyze &amp; Ask Logical Questions →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section id="step-2-container" class="hidden animate-step-in space-y-5">
+      <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span id="step2-domain-badge" class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Topic Analysis</span>
+          <h2 id="step2-topic-summary" class="text-base sm:text-lg font-bold text-white mt-0.5">
+            In 4 sawaalon ke jawab dein
+          </h2>
+          <p id="step2-original-quote" class="text-xs text-slate-400 mt-1 line-clamp-1"></p>
+        </div>
+        <button
+          type="button"
+          onclick="goToStep(1)"
+          class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-colors"
+        >
+          ← Edit Idea
+        </button>
+      </div>
+
+      <div id="questions-list-container" class="space-y-4"></div>
+
+      <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <button
+          id="more-questions-btn"
+          type="button"
+          onclick="askMoreDeepQuestions()"
+          class="w-full sm:w-auto px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed"
+        >
+          <span>+ Ask 2 More Deep Questions</span>
+        </button>
+
+        <button
+          id="generate-master-btn"
+          type="button"
+          onclick="generateMasterPrompt()"
+          class="w-full sm:w-auto flex-1 sm:max-w-md py-3.5 px-6 rounded-xl font-extrabold text-sm sm:text-base text-white bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:via-teal-500 hover:to-cyan-500 shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span>Generate Master AI Agent Prompt →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section id="step-3-container" class="hidden animate-step-in space-y-5">
+      <div class="p-5 sm:p-6 rounded-2xl bg-slate-900/85 border border-slate-800 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Master Prompt Ready</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">Before vs. After Agent Readiness</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="goToStep(2)"
+              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700"
+            >
+              ← Edit Answers
+            </button>
+            <button
+              type="button"
+              onclick="resetToNewPrompt()"
+              class="px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 text-xs font-semibold border border-indigo-500/40"
+            >
+              + New Prompt
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="p-3.5 rounded-xl bg-obsidian-950/90 border border-rose-500/25">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-rose-300 font-semibold">Before (Normal Idea)</span>
+              <span id="before-score-label" class="font-mono font-bold text-rose-400">24% Clarity</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden mb-2">
+              <div id="before-score-bar" class="h-full bg-rose-500/80 rounded-full transition-all duration-700" style="width: 24%"></div>
+            </div>
+            <p id="before-prompt-preview" class="text-xs text-slate-400 line-clamp-2 italic"></p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-obsidian-950/90 border border-emerald-500/35">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-emerald-300 font-semibold">After (Master Agent Prompt)</span>
+              <span id="after-score-label" class="font-mono font-bold text-emerald-400">95% Ready</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden mb-2">
+              <div id="after-score-bar" class="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 rounded-full transition-all duration-700" style="width: 95%"></div>
+            </div>
+            <p id="after-summary-text" class="text-xs text-slate-300">Role, Objective, Specifics, Workflow &amp; Guardrails included</p>
+          </div>
+        </div>
+
+        <div id="upgrades-applied-row" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
+      </div>
+
+      <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-900/75 border border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+        <span class="text-xs font-bold text-slate-300">1-Click Upgrade:</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="applyRefiner('examples')" class="refine-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500/50 text-xs font-semibold text-cyan-200 transition-all">
+            + Add Examples
+          </button>
+          <button type="button" onclick="applyRefiner('xml')" class="refine-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500/50 text-xs font-semibold text-indigo-200 transition-all">
+            Convert to XML Tags
+          </button>
+          <button type="button" onclick="applyRefiner('strict')" class="refine-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500/50 text-xs font-semibold text-emerald-200 transition-all">
+            Make Stricter Rules
+          </button>
+          <button type="button" onclick="applyRefiner('hinglish')" class="refine-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500/50 text-xs font-semibold text-amber-200 transition-all">
+            Output in Hinglish
+          </button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl overflow-hidden">
+        <div class="px-4 sm:px-6 py-3.5 bg-obsidian-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-1 p-1 rounded-xl bg-obsidian-950 border border-slate-800">
+            <button
+              type="button"
+              id="tab-formatted"
+              onclick="switchOutputTab('formatted')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white shadow-sm transition-all"
+            >
+              Formatted Preview
+            </button>
+            <button
+              type="button"
+              id="tab-raw"
+              onclick="switchOutputTab('raw')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all"
+            >
+              Raw Copyable Text
+            </button>
+          </div>
+
+          <button
+            id="copy-prompt-btn"
+            type="button"
+            onclick="copyCurrentPrompt()"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition-all flex items-center gap-2"
+          >
+            <svg id="copy-icon-default" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <svg id="copy-icon-done" class="hidden w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="copy-prompt-label">Copy Advanced Prompt</span>
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6 max-h-[560px] overflow-y-auto">
+          <div id="output-formatted-view" class="space-y-3 text-sm text-slate-200 leading-relaxed"></div>
+          <div id="output-raw-view" class="hidden">
+            <pre id="raw-prompt-code" class="p-4 rounded-xl bg-obsidian-950 border border-slate-800 font-mono text-xs sm:text-[13px] text-cyan-100 whitespace-pre-wrap break-words leading-relaxed select-all"></pre>
+          </div>
+        </div>
+
+        <div id="agent-protip-banner" class="px-5 py-3.5 bg-indigo-950/45 border-t border-indigo-500/25 flex items-start gap-3">
+          <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[10px] font-bold uppercase tracking-wider shrink-0 mt-0.5">
+            Next Step
+          </span>
+          <p id="agent-protip-text" class="text-xs text-slate-300 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 bg-obsidian-950/90 py-5 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <div>
+        <span class="font-semibold text-slate-200">PromptForge AI 2.0</span> — Hindi, Hinglish &amp; English Prompt Architect
+      </div>
+      <div class="flex items-center gap-4">
+        <button type="button" onclick="toggleHistoryDrawer(true)" class="hover:text-cyan-300 transition-colors">Saved History</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- HISTORY DRAWER -->
+  <div id="history-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" onclick="toggleHistoryDrawer(false)"></div>
+  <aside
+    id="history-drawer"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-obsidian-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col"
+    aria-label="Saved Prompt History"
+  >
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-bold text-white">Your Saved Prompts</h3>
+        <p class="text-xs text-slate-400">Stored locally in your browser</p>
+      </div>
+      <button type="button" onclick="toggleHistoryDrawer(false)" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+    </div>
+
+    <div class="px-5 py-2.5 bg-obsidian-950/70 border-b border-slate-800/80 flex items-center justify-between text-xs">
+      <span id="history-drawer-count" class="text-slate-400">0 saved prompts</span>
+      <div id="clear-history-actions">
+        <button type="button" onclick="promptClearHistory()" class="text-rose-400 hover:text-rose-300 font-medium">Clear All</button>
+      </div>
+      <div id="clear-history-confirm" class="hidden flex items-center gap-2">
+        <span class="text-slate-300">Delete all?</span>
+        <button type="button" onclick="confirmClearAllHistory()" class="px-2 py-0.5 rounded bg-rose-600 text-white font-semibold">Yes</button>
+        <button type="button" onclick="cancelClearHistory()" class="px-2 py-0.5 rounded bg-slate-700 text-slate-200">No</button>
+      </div>
+    </div>
+
+    <div id="history-list-container" class="flex-1 p-4 space-y-3 overflow-y-auto"></div>
+  </aside>
+
+  <!-- APPLICATION LOGIC (100% CLIENT-SIDE ENGINE FOR GITHUB PAGES) -->
+  <script>
+    const STORAGE_KEY_HISTORY = "promptforge_v2_gh_history";
+
+    const AI_AGENTS = [
+      {
+        id: "ChatGPT / Gemini / Claude",
+        title: "ChatGPT / Gemini / Claude",
+        sub: "All-Rounder AI Reasoning & Tasks",
+        icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />`
+      },
+      {
+        id: "Website & App Builder",
+        title: "Website & App Builder",
+        sub: "Bolt • Cursor • Lovable • Apps",
+        icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />`
+      },
+      {
+        id: "Content & YouTube Agent",
+        title: "Content & YouTube Agent",
+        sub: "Scripts • Reels • Blogs • Ads",
+        icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />`
+      },
+      {
+        id: "Automation Agent",
+        title: "Automation Agent",
+        sub: "n8n • Make • Zapier • WhatsApp",
+        icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />`
+      },
+      {
+        id: "Study & Research Agent",
+        title: "Study & Research Agent",
+        sub: "Reports • Notes • Exam Prep",
+        fullWidth: true,
+        icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />`
+      }
+    ];
+
+    /**
+     * Domain-specific smart question bank (Hinglish, Hindi, English)
+     * 4 Core Logical Questions + 2 Deep Follow-Up Questions per domain
+     */
+    const DOMAIN_PACKS = {
+      ecommerce_web: {
+        label: { Hinglish: "E-Commerce / Business Website", Hindi: "ई-कॉमर्स / बिज़नेस वेबसाइट", English: "E-Commerce / Business Website" },
+        match: /कपड़|दुकान|शॉप|सूट|साड़ी|कुर्ती|kapd|dukaan|dukan|shop|store|boutique|saree|kurti|fashion|garment|cloth|ecommerce|product|bechna|बेच/i,
+        role: "Principal Full-Stack Web Architect, E-Commerce UX Strategist & Conversion Designer",
+        questions: [
+          {
+            key: "store_model",
+            q: {
+              Hinglish: "Website par customer order kaise place karega?",
+              Hindi: "वेबसाइट पर ग्राहक ऑर्डर कैसे करेगा?",
+              English: "How should customers place orders on the website?"
+            },
+            why: {
+              Hinglish: "Catalogue + WhatsApp order aur full Online Payment ka structure bilkul alag hota hai.",
+              Hindi: "सिर्फ कैटलॉग/व्हाट्सएप ऑर्डर और ऑनलाइन पेमेंट का सिस्टम अलग होता है।",
+              English: "A WhatsApp-order catalogue is much lighter than a full checkout + payment gateway."
+            },
+            opts: {
+              Hinglish: ["Sirf Product Catalogue + WhatsApp Order button", "Full Cart + UPI / Online Payment Checkout", "Inquiry / Callback Form + Store Location", "Order Tracking ke saath complete E-Commerce"],
+              Hindi: ["सिर्फ प्रोडक्ट कैटलॉग + WhatsApp ऑर्डर बटन", "पूरा कार्ट + UPI / ऑनलाइन पेमेंट", "इंक्वायरी फॉर्म + दुकान का लोकेशन", "ऑर्डर ट्रैकिंग के साथ पूरा ई-कॉमर्स"],
+              English: ["Product Catalogue + WhatsApp Order Button", "Full Cart + UPI / Online Checkout", "Inquiry Form + Store Location", "Complete E-Commerce with Order Tracking"]
+            }
+          },
+          {
+            key: "audience_style",
+            q: {
+              Hinglish: "Aapke brand ki category aur visual look kaisa hona chahiye?",
+              Hindi: "आपके ब्रांड की कैटेगरी और वेबसाइट का डिज़ाइन स्टाइल कैसा हो?",
+              English: "What is your brand category and preferred visual aesthetic?"
+            },
+            why: {
+              Hinglish: "Sahi color palette, fonts aur layout aapki target audience ke trust ko badhate hain.",
+              Hindi: "सही रंग, फॉन्ट और लेआउट ग्राहकों का भरोसा बढ़ाते हैं।",
+              English: "Guides the visual hierarchy, typography, and color palette for conversions."
+            },
+            opts: {
+              Hinglish: ["Ethnic / Traditional & Festive (Premium Warm)", "Modern Minimal & Clean (Casual / Streetwear)", "Budget-Friendly Local Store (Fast & Simple)", "Luxury Boutique (Dark / Editorial Look)"],
+              Hindi: ["एथनिक / ट्रेडिशनल व फेस्टिव (प्रीमियम लुक)", "मॉडर्न मिनिमल और क्लीन (कैजुअल)", "बजट फ्रेंडली लोकल स्टोर (सिंपल)", "लक्ज़री बुटीक स्टाइल"],
+              English: ["Ethnic / Festive Premium Look", "Modern Minimal & Clean", "Fast & Simple Local Store", "Luxury Editorial Boutique"]
+            }
+          },
+          {
+            key: "pages_features",
+            q: {
+              Hinglish: "Website mein kaun se pages aur zaroori features hone chahiye?",
+              Hindi: "वेबसाइट में कौन से पेज और ज़रूरी फीचर्स होने चाहिए?",
+              English: "Which essential pages and features must be included?"
+            },
+            why: {
+              Hinglish: "Isse AI koi zaroori section (jaise Size Guide ya Filters) miss nahi karega.",
+              Hindi: "ताकि AI कोई ज़रूरी सेक्शन (जैसे साइज़ चार्ट या फ़िल्टर) छोड़े नहीं।",
+              English: "Prevents the builder agent from omitting critical shopping sections."
+            },
+            opts: {
+              Hinglish: ["Home, Categories, Product Details, About & Contact", "Search Bar, Price/Size Filters & Size Chart", "Customer Reviews, FAQ & Return Policy", "Mobile-First Design + Fast Loading"],
+              Hindi: ["होम, कैटेगरी, प्रोडक्ट डिटेल्स, अबाउट व कॉन्टैक्ट", "सर्च बार, प्राइस/साइज़ फ़िल्टर व साइज़ चार्ट", "ग्राहक रिव्यू, FAQ व रिटर्न पॉलिसी", "मोबाइल-फर्स्ट और फास्ट लोडिंग"],
+              English: ["Home, Categories, Product Page, About & Contact", "Search, Price/Size Filters & Size Chart", "Reviews, FAQ & Return/Exchange Policy", "Mobile-First Fast Loading UI"]
+            }
+          },
+          {
+            key: "output_lang",
+            q: {
+              Hinglish: "Final output aur website ka text kis bhasha mein hona chahiye?",
+              Hindi: "वेबसाइट का टेक्स्ट और AI का जवाब किस भाषा में चाहिए?",
+              English: "Which language should the website copy and deliverable use?"
+            },
+            why: {
+              Hinglish: "Language pehle se lock karne se copy direct launch-ready banti hai.",
+              Hindi: "भाषा तय होने से टेक्स्ट तुरंत इस्तेमाल के लायक बनता है।",
+              English: "Ensures copywriting matches your target buyers without manual rewriting."
+            },
+            opts: {
+              Hinglish: ["English UI & clean product copy", "Hinglish friendly headings & CTAs", "Hindi (Devanagari) headings & details", "Bilingual (English + Hindi toggle)"],
+              Hindi: ["साफ़ इंग्लिश टेक्स्ट", "आसान Hinglish (Hindi + English)", "हिंदी (Devanagari)", "दोनों भाषाओं का विकल्प (English + Hindi)"],
+              English: ["Clean English Copy", "Friendly Hinglish Copy", "Hindi (Devanagari) Copy", "Bilingual English + Hindi Toggle"]
+            }
+          }
+        ],
+        deepQuestions: [
+          {
+            key: "inventory_updates",
+            q: {
+              Hinglish: "Naye products aur prices ko aap aage kaise update karenge?",
+              Hindi: "आगे चलकर नए प्रोडक्ट्स और कीमतें कैसे अपडेट करेंगे?",
+              English: "How do you plan to update products, stock, and prices later?"
+            },
+            why: {
+              Hinglish: "Isse decide hota hai ki simple static data file banani hai ya admin dashboard/Google Sheet sync.",
+              Hindi: "इससे तय होता है कि सिंपल फ़ाइल चाहिए या एडमिन पैनल/शीट कनेक्शन।",
+              English: "Determines whether you need a simple data file, Google Sheet sync, or admin panel."
+            },
+            opts: {
+              Hinglish: ["Simple editable data file (JSON / single page)", "Google Sheets se live sync", "Chhota Admin Panel (Add/Edit/Delete)", "Filhal sirf demo catalogue chahiye"],
+              Hindi: ["एक आसान एडिट होने वाली लिस्ट", "Google Sheets से जुड़ा हुआ सिस्टम", "छोटा एडमिन पैनल", "अभी सिर्फ डेमो डिज़ाइन चाहिए"],
+              English: ["Editable single data file", "Sync from Google Sheets", "Simple Admin Panel (CRUD)", "Static demo catalogue for now"]
+            }
+          },
+          {
+            key: "trust_seo",
+            q: {
+              Hinglish: "Trust, delivery info aur local SEO ke liye kya add karna hai?",
+              Hindi: "ग्राहकों के भरोसे, डिलीवरी और गूगल सर्च (SEO) के लिए क्या जोड़ना है?",
+              English: "What trust, delivery, and SEO elements should be included?"
+            },
+            why: {
+              Hinglish: "COD badge, delivery timeline aur meta tags real sales badhate hain.",
+              Hindi: "डिलीवरी जानकारी और SEO से गूगल से भी ग्राहक आते हैं।",
+              English: "Boosts buyer confidence and organic discoverability on Google."
+            },
+            opts: {
+              Hinglish: ["COD Available / Pan-India Delivery badge", "Instagram Gallery & Direct DM link", "Google Maps Location & Store Timings", "Complete SEO Meta Tags & Schema"],
+              Hindi: ["COD / डिलीवरी जानकारी बैज", "इंस्टाग्राम गैलरी और डायरेक्ट लिंक", "गूगल मैप्स लोकेशन और समय", "पूरा SEO मेटा टैग्स"],
+              English: ["COD & Pan-India Shipping badges", "Instagram Feed & DM link", "Google Maps Pin & Timings", "SEO Meta Tags & OpenGraph"]
+            }
+          }
+        ],
+        examples: `### FEW-SHOT STYLE REFERENCE\n- **Product Card Copy Example:** "Chanderi Cotton Festive Kurta Set — ₹1,499 | Breathable festive weave, S–XXL, 5-day easy exchange | [Order on WhatsApp]"\n- **Trust Strip Example:** "Cash on Delivery • 48-Hr Dispatch • 7-Day Easy Size Exchange • Direct WhatsApp Support"`
+      },
+
+      website_app: {
+        label: { Hinglish: "Website / Web App Build", Hindi: "वेबसाइट / वेब ऐप", English: "Website / Web App Build" },
+        match: /website|web app|वेबसाइट|ऐप|portfolio|landing page|html|react|nextjs|software|dashboard|frontend|backend|tool|calculator|tracker|app/i,
+        role: "Principal Full-Stack Software Engineer, UI/UX Architect & Accessibility Lead",
+        questions: [
+          {
+            key: "app_type",
+            q: {
+              Hinglish: "Yeh kis type ki website ya app honi chahiye?",
+              Hindi: "यह किस तरह की वेबसाइट या ऐप होनी चाहिए?",
+              English: "What type of website or application are you building?"
+            },
+            why: {
+              Hinglish: "Landing page, interactive tool, aur dashboard ka UI layout bilkul alag hota hai.",
+              Hindi: "लैंडिंग पेज, टूल और डैशबोर्ड का स्ट्रक्चर अलग होता है।",
+              English: "Shapes navigation, state management, and overall architecture."
+            },
+            opts: {
+              Hinglish: ["Single-Page Responsive Tool / Utility", "Business / Portfolio Showcase Website", "Interactive Dashboard with Saved Data", "Multi-Page Web App (Home, Features, Contact)"],
+              Hindi: ["सिंगल-पेज इंटरैक्टिव टूल", "बिज़नेस / पोर्टफोलियो वेबसाइट", "डेटा सेव करने वाला डैशबोर्ड", "मल्टी-पेज वेब ऐप"],
+              English: ["Single-Page Interactive Tool", "Business / Portfolio Landing Page", "Dashboard with Local Saved Data", "Multi-Page Web Application"]
+            }
+          },
+          {
+            key: "ui_theme",
+            q: {
+              Hinglish: "Design theme aur look kaisa pasand hai?",
+              Hindi: "डिज़ाइन थीम और लुक कैसा चाहिए?",
+              English: "What visual style and theme do you prefer?"
+            },
+            why: {
+              Hinglish: "Clear design direction dene se generic template jaisa look nahi aata.",
+              Hindi: "साफ़ थीम बताने से साधारण की जगह प्रीमियम डिज़ाइन मिलता है।",
+              English: "Prevents generic boilerplate layouts and gives strong visual polish."
+            },
+            opts: {
+              Hinglish: ["Modern Dark Mode (Slate + Indigo/Cyan glow)", "Clean Light Mode (White + Crisp Blue/Emerald)", "Warm Minimalist (Cream + Charcoal)", "High-Contrast Mobile-First Cards"],
+              Hindi: ["मॉडर्न डार्क मोड", "साफ़ और प्रोफेशनल लाइट मोड", "मिनिमल और शांत थीम", "मोबाइल-फर्स्ट कार्ड डिज़ाइन"],
+              English: ["Modern Dark Glass UI", "Clean Light Corporate Theme", "Warm Minimalist Editorial", "Mobile-First Card Layout"]
+            }
+          },
+          {
+            key: "tech_hosting",
+            q: {
+              Hinglish: "Architecture aur hosting preference kya hai?",
+              Hindi: "फाइल स्ट्रक्चर और होस्टिंग की पसंद क्या है?",
+              English: "What architecture and hosting target should this fit?"
+            },
+            why: {
+              Hinglish: "Static single-file HTML ko GitHub Pages par seedha run kiya ja sakta hai.",
+              Hindi: "सिंगल HTML फ़ाइल को आसानी से सीधे होस्ट किया जा सकता है।",
+              English: "Ensures dependencies match your deployment environment (e.g., GitHub Pages)."
+            },
+            opts: {
+              Hinglish: ["Single-file HTML + Tailwind + Vanilla JS (GitHub Pages ready)", "React + Vite + Tailwind CSS", "Client-side only with localStorage saving", "Full-stack modular structure with REST API"],
+              Hindi: ["सिंगल HTML + Tailwind + JS (GitHub Pages रेडी)", "React + Vite + Tailwind", "सिर्फ ब्राउज़र बेस्ड (localStorage के साथ)", "बैकएंड के साथ पूरा मॉड्यूलर स्ट्रक्चर"],
+              English: ["Single-file HTML + Tailwind + JS (Static Hosting)", "React + Vite + Tailwind CSS", "Client-side with browser localStorage", "Modular full-stack structure"]
+            }
+          },
+          {
+            key: "must_have",
+            q: {
+              Hinglish: "Kaun se features zaroor add karne hain?",
+              Hindi: "कौन से फीचर्स इसमें ज़रूर होने चाहिए?",
+              English: "Which core interactive features are mandatory?"
+            },
+            why: {
+              Hinglish: "Explicit feature list hone par AI incomplete ya dummy buttons nahi banata.",
+              Hindi: "स्पष्ट लिस्ट देने से हर बटन सही से काम करता है।",
+              English: "Guarantees working end-to-end interactions rather than stubbed UI."
+            },
+            opts: {
+              Hinglish: ["Responsive Mobile Menu & Smooth Animations", "Search, Filter & Sorting Controls", "Save History / Export Data (Copy / Print)", "Input Validation & Empty/Error States"],
+              Hindi: ["मोबाइल रिस्पॉन्सिव और स्मूथ एनीमेशन", "सर्च, फ़िल्टर और सॉर्टिंग", "डेटा सेव व कॉपी/डाउनलोड बटन", "एरर मैसेज और फॉर्म वैलिडेशन"],
+              English: ["Mobile-First Responsive + Animations", "Search, Filter & Sorting", "History + Copy/Export Controls", "Form Validation & Helpful Empty States"]
+            }
+          }
+        ],
+        deepQuestions: [
+          {
+            key: "accessibility_perf",
+            q: {
+              Hinglish: "Accessibility, speed aur browser support ke liye kya priority hai?",
+              Hindi: "स्पीड, मोबाइल यूज़ और सुरक्षा के लिए मुख्य प्राथमिकता क्या है?",
+              English: "What performance, accessibility, and safety priorities matter most?"
+            },
+            why: {
+              Hinglish: "Fast load aur clean XSS-safe DOM rendering real users ke liye zaroori hain.",
+              Hindi: "फ़ास्ट लोडिंग और सेफ कोड से वेबसाइट हर फ़ोन पर अच्छी चलती है।",
+              English: "Prevents sluggish mobile rendering and security vulnerabilities."
+            },
+            opts: {
+              Hinglish: ["Zero broken links / no placeholder stubs", "Low-end Android phones par smooth speed", "Safe input escaping & no browser alert() popups", "Keyboard navigation & high text contrast"],
+              Hindi: ["कोई अधूरा कोड नहीं", "बजट फ़ोन पर भी तेज़ स्पीड", "साफ़ टोस्ट नोटिफिकेशन (बिना alert बॉक्स)", "अच्छा टेक्स्ट कॉन्ट्रास्ट और कीबोर्ड सपोर्ट"],
+              English: ["Zero stubs or placeholders", "Fast on budget mobile devices", "XSS-safe rendering + toast alerts", "WCAG contrast & keyboard focus"]
+            }
+          },
+          {
+            key: "deliverable_format",
+            q: {
+              Hinglish: "AI se final response kis format mein chahiye?",
+              Hindi: "AI से पूरा आउटपुट किस तरह से चाहिए?",
+              English: "How should the final output be packaged?"
+            },
+            why: {
+              Hinglish: "Poora runnable code ek hi block mein milne par copy-paste aasan rehta hai.",
+              Hindi: "पूरा रेडी कोड एक साथ मिलने से इस्तेमाल आसान होता है।",
+              English: "Saves time reconstructing fragmented code snippets."
+            },
+            opts: {
+              Hinglish: ["Complete runnable code + quick setup steps", "Step-by-step explained architecture + code", "Production-ready file tree + modular files", "Test checklist + deployment guide included"],
+              Hindi: ["पूरा रेडी कोड + चलाने के आसान स्टेप", "समझाते हुए पूरा कोड", "फ़ाइल स्ट्रक्चर + अलग-अलग फ़ाइलें", "टेस्टिंग चेकलिस्ट + लाइव करने के स्टेप"],
+              English: ["Single complete runnable code + setup guide", "Architecture breakdown + complete code", "File tree + modular files", "Code + QA checklist & deploy steps"]
+            }
+          }
+        ],
+        examples: `### FEW-SHOT IMPLEMENTATION STANDARD\n- **Toast Error Handling Example:** Show an inline rose-bordered toast banner ("Please enter a valid value") instead of native \`alert()\`.\n- **Empty State Example:** Display a clean card with an icon, 1-line helper message, and a quick-start action button when no records exist yet.`
+      },
+
+      youtube_content: {
+        label: { Hinglish: "YouTube / Content Script", Hindi: "यूट्यूब / कंटेंट स्क्रिप्ट", English: "YouTube / Content Script" },
+        match: /youtube|यूट्यूब|video|वीडियो|script|स्क्रिप्ट|reel|reels|shorts|instagram|इंस्टाग्राम|blog|ब्लॉग|content|post|caption|viral|thumbnail|podcast/i,
+        role: "Senior Viral Content Strategist, Retention Scriptwriter & Audience Growth Editor",
+        questions: [
+          {
+            key: "platform_format",
+            q: {
+              Hinglish: "Yeh content kis platform aur length ke liye hai?",
+              Hindi: "यह कंटेंट किस प्लेटफॉर्म और अवधि (लंबाई) के लिए है?",
+              English: "Which platform and video/post length is this built for?"
+            },
+            why: {
+              Hinglish: "45-second Reel ka hook aur 10-minute YouTube video ka pacing bilkul alag hota hai.",
+              Hindi: "शॉर्ट रील और लंबे यूट्यूब वीडियो की स्क्रिप्ट का अंदाज़ अलग होता है।",
+              English: "Directly dictates hook speed, pattern interrupts, and narrative structure."
+            },
+            opts: {
+              Hinglish: ["YouTube Long Video (8–12 mins)", "YouTube Shorts / Instagram Reel (30–60 sec)", "LinkedIn / X / Carousel Post", "SEO Blog Article (1000–1500 words)"],
+              Hindi: ["यूट्यूब लॉन्ग वीडियो (8–12 मिनट)", "शॉर्ट्स / इंस्टाग्राम रील (30–60 सेकंड)", "लिंक्डइन / कैरोसेल पोस्ट", "SEO ब्लॉग आर्टिकल"],
+              English: ["YouTube Long-Form (8–12 mins)", "Shorts / Reels (30–60 sec)", "LinkedIn / Carousel Post", "Long-Form SEO Blog Post"]
+            }
+          },
+          {
+            key: "tone_style",
+            q: {
+              Hinglish: "Audience se baat karne ka tone kaisa rakhna hai?",
+              Hindi: "दर्शकों से बात करने का टोन/अंदाज़ कैसा होना चाहिए?",
+              English: "What speaking tone and delivery style fits your audience?"
+            },
+            why: {
+              Hinglish: "Natural conversational tone viewers ko end tak roke rakhta hai.",
+              Hindi: "सही लहज़े से दर्शक पूरा वीडियो देखते हैं।",
+              English: "Sets vocabulary, energy level, and relatability."
+            },
+            opts: {
+              Hinglish: ["Energetic & Curiosity-Driven (High Retention)", "Calm, Clear & Trustworthy Explainer", "Storytelling & Relatable Real-Life Examples", "Fast-Paced Direct Tips (Zero Fluff)"],
+              Hindi: ["एनर्जेटिक और जिज्ञासा जगाने वाला", "शांत, साफ़ और भरोसेमंद अंदाज़", "कहानी और रोज़मर्रा के उदाहरणों के साथ", "तेज़ और सीधे काम के टिप्स"],
+              English: ["Energetic & Curiosity-Driven", "Calm Authoritative Explainer", "Relatable Storytelling Style", "Fast-Paced Actionable Tips"]
+            }
+          },
+          {
+            key: "script_extras",
+            q: {
+              Hinglish: "Script ke saath aur kya cheezein chahiye?",
+              Hindi: "स्क्रिप्ट के साथ और कौन सी मदद चाहिए?",
+              English: "What supporting assets should be delivered alongside the script?"
+            },
+            why: {
+              Hinglish: "Visual cues, title aur thumbnail ideas se editing aur CTR dono better hote hain.",
+              Hindi: "टाइटल और थंबनेल आइडिया से क्लिक और व्यूज़ बढ़ते हैं।",
+              English: "Bundles click-through packaging and visual editing cues in one pass."
+            },
+            opts: {
+              Hinglish: ["3 Viral Opening Hooks (First 5 Seconds)", "B-Roll, Text-on-Screen & Editing Cues", "5 Clickable Titles + Thumbnail Concept", "Pinned Comment & Strong Ending CTA"],
+              Hindi: ["3 दमदार शुरुआती हुक (पहले 5 सेकंड)", "B-Roll और स्क्रीन पर दिखने वाले टेक्स्ट के नोट्स", "5 क्लिकेबल टाइटल + थंबनेल आइडिया", "एंडिंग CTA और डिस्क्रिप्शन"],
+              English: ["3 Scroll-Stopping Opening Hooks", "B-Roll & On-Screen Text Cues", "5 CTR Titles + Thumbnail Ideas", "Ending CTA + SEO Description"]
+            }
+          },
+          {
+            key: "final_lang",
+            q: {
+              Hinglish: "Final script kis bhasha mein likhi jaye?",
+              Hindi: "अंतिम स्क्रिप्ट किस भाषा में तैयार की जाए?",
+              English: "In which language should the final script be written?"
+            },
+            why: {
+              Hinglish: "Teleprompter par bolne ke liye exact natural language zaroori hoti hai.",
+              Hindi: "कैमरे के सामने बोलने के लिए सहज भाषा ज़रूरी है।",
+              English: "Makes the script ready to read verbatim on camera."
+            },
+            opts: {
+              Hinglish: ["Natural Spoken Hinglish (Indian Creator Style)", "Clean Spoken Hindi (Devanagari)", "Crisp Conversational English", "Hinglish narration + English on-screen titles"],
+              Hindi: ["बोलचाल की आसान Hinglish", "साफ़ हिंदी (Devanagari)", "सिंपल इंग्लिश", "बोलना Hinglish में, स्क्रीन टेक्स्ट English में"],
+              English: ["Conversational English", "Natural Indian Hinglish", "Spoken Hindi (Devanagari)", "Hinglish Script + English Titles"]
+            }
+          }
+        ],
+        deepQuestions: [
+          {
+            key: "audience_pain",
+            q: {
+              Hinglish: "Viewer ki sabse badi dikkat ya question kya hai jo yeh content solve karega?",
+              Hindi: "दर्शकों की कौन-सी मुख्य समस्या यह वीडियो हल करेगा?",
+              English: "What specific audience pain point or misconception should this address?"
+            },
+            why: {
+              Hinglish: "Real pain point hit karne se watch-time aur shares tezi se badhte hain.",
+              Hindi: "असली समस्या पर बात करने से व्यूअर वीडियो शेयर करते हैं।",
+              English: "Drives higher retention, saves, and comment engagement."
+            },
+            opts: {
+              Hinglish: ["Time/paise bachane ka smart tareeka", "Beginners ki common galtiyan rokna", "Myths todna & genuine comparison", "Step-by-step live demo dikhana"],
+              Hindi: ["समय या पैसे बचाने का सही तरीका", "शुरुआती लोगों की बड़ी गलतियां रोकना", "गलतफहमियां दूर करना / तुलना", "स्टेप-बाय-स्टेप प्रैक्टिकल तरीका"],
+              English: ["Save time or money", "Avoid common beginner mistakes", "Bust myths / honest comparison", "Step-by-step practical walkthrough"]
+            }
+          },
+          {
+            key: "cta_goal",
+            q: {
+              Hinglish: "Video/post ke end mein viewer se kya action karwana hai?",
+              Hindi: "कंटेंट के अंत में दर्शकों से क्या करवाना चाहते हैं?",
+              English: "What single primary call-to-action should close the piece?"
+            },
+            why: {
+              Hinglish: "Ek clear CTA zyada conversion aur engagement deta hai.",
+              Hindi: "एक स्पष्ट अपील से ज़्यादा कमेंट्स और सब्सक्राइबर मिलते हैं।",
+              English: "Keeps the ending focused instead of overwhelming viewers with 4 asks."
+            },
+            opts: {
+              Hinglish: ["Comment mein keyword/question poochna", "Subscribe / Follow for Part 2", "Description link ya website visit", "Save & Share with friends"],
+              Hindi: ["कमेंट में सवाल का जवाब", "Part 2 के लिए फॉलो/सब्सक्राइब", "डिस्क्रिप्शन लिंक पर क्लिक", "दोस्तों के साथ सेव/शेयर"],
+              English: ["Comment a specific keyword/answer", "Subscribe/Follow for Part 2", "Click link / visit site", "Save & share with a friend"]
+            }
+          }
+        ],
+        examples: `### FEW-SHOT HOOK EXAMPLES\n- **Bad Hook:** "Hello dosto, aaj ki video mein hum baat karenge tech tools ke baare mein..."\n- **High-Retention Hook:** "Agar aap abhi bhi yeh kaam manually kar rahe ho, toh roz 2 ghante waste ho rahe hain. Yeh 3 free tools aapka poora workflow 10 minute mein finish kar denge."`
+      },
+
+      automation: {
+        label: { Hinglish: "Automation Workflow", Hindi: "ऑटोमेशन वर्कफ़्लो", English: "Automation Workflow" },
+        match: /automation|ऑटोमेशन|whatsapp|व्हाट्सएप|google sheet|sheets|n8n|make\.com|make|zapier|chatbot|चैटबॉट|bot|workflow|webhook|crm|auto reply|leads|lead/i,
+        role: "Senior AI Automation Architect (n8n, Make.com, Zapier, Webhooks & Google Workspace)",
+        questions: [
+          {
+            key: "platform_choice",
+            q: {
+              Hinglish: "Yeh automation kis tool par banana chahte hain?",
+              Hindi: "यह ऑटोमेशन किस प्लेटफॉर्म पर बनाना चाहते हैं?",
+              English: "Which automation platform do you plan to build this on?"
+            },
+            why: {
+              Hinglish: "Har tool ke nodes, triggers aur free-tier limits alag hote hain.",
+              Hindi: "हर टूल के स्टेप्स और फ्री लिमिट्स अलग होती हैं।",
+              English: "Lets the agent output exact module/node names and settings."
+            },
+            opts: {
+              Hinglish: ["Make.com (Visual & Free Tier)", "n8n (Flexible / Self-Hostable)", "Zapier (Simple Plug-and-Play)", "Google Apps Script (100% Free inside Sheets)"],
+              Hindi: ["Make.com (आसान विज़ुअल बिल्डर)", "n8n (फ़्लेक्सिबल)", "Zapier (सरल सेटअप)", "Google Apps Script (बिल्कुल फ्री)"],
+              English: ["Make.com", "n8n", "Zapier", "Google Apps Script (Free in Google Sheets)"]
+            }
+          },
+          {
+            key: "trigger_source",
+            q: {
+              Hinglish: "Automation start (Trigger) kaise hoga?",
+              Hindi: "यह ऑटोमेशन शुरू (Trigger) कैसे होगा?",
+              English: "What exact event should trigger the workflow?"
+            },
+            why: {
+              Hinglish: "Sahi trigger define karne se real-time aur duplicate-free execution hota hai.",
+              Hindi: "सही ट्रिगर से डेटा तुरंत और बिना डुप्लीकेट के सेव होता है।",
+              English: "Clarifies webhook vs. polling vs. schedule design."
+            },
+            opts: {
+              Hinglish: ["Naya WhatsApp message aane par", "Website form / Google Form submit hone par", "Naya Email / Invoice aane par", "Har din/hafte fixed time schedule par"],
+              Hindi: ["नया WhatsApp मैसेज आने पर", "वेबसाइट / Google फॉर्म भरने पर", "नया ईमेल या रसीद आने पर", "तय समय (डेली/वीकली) पर"],
+              English: ["Incoming WhatsApp message", "Website / Google Form submission", "Incoming Email / Receipt", "Scheduled daily/weekly timer"]
+            }
+          },
+          {
+            key: "data_fields",
+            q: {
+              Hinglish: "Kaun sa data extract/save ya bhejna hai?",
+              Hindi: "कौन-सी जानकारी सेव करनी है या आगे भेजनी है?",
+              English: "Which data fields must be extracted, logged, or routed?"
+            },
+            why: {
+              Hinglish: "Columns aur JSON fields pehle fix hone se errors kam hote hain.",
+              Hindi: "कॉलम पहले तय करने से शीट साफ़ और व्यवस्थित रहती है।",
+              English: "Establishes a clean schema between connected apps."
+            },
+            opts: {
+              Hinglish: ["Name, Phone, Message, Source & Timestamp", "Status Tag (Hot / Warm / Cold Lead)", "Auto-reply acknowledgment customer ko", "Owner ko Email/Telegram/WhatsApp alert"],
+              Hindi: ["नाम, फ़ोन, मैसेज, सोर्स और समय", "लीड प्रायोरिटी टैग (Hot/Warm/Cold)", "ग्राहक को ऑटो रिप्लाई", "मुझे तुरंत अलर्ट मैसेज"],
+              English: ["Name, Phone, Query, Source & Timestamp", "Priority / Category Tagging", "Automated confirmation reply", "Instant owner alert (Email/Telegram)"]
+            }
+          },
+          {
+            key: "safety_budget",
+            q: {
+              Hinglish: "Budget aur error handling ki kya zaroorat hai?",
+              Hindi: "बजट और गड़बड़ी (Error) रोकने की क्या ज़रूरत है?",
+              English: "What budget and reliability constraints apply?"
+            },
+            why: {
+              Hinglish: "Duplicate leads aur failed webhooks ko pehle se handle karna zaroori hota hai.",
+              Hindi: "डुप्लीकेट डेटा और एरर से बचने के नियम ज़रूरी हैं।",
+              English: "Ensures idempotency, retry logic, and free-tier compliance."
+            },
+            opts: {
+              Hinglish: ["Free tier limits ke andar fit ho", "Duplicate phone/entries ignore kare", "Error hone par fallback alert bheje", "Test checklist + sample JSON payload dein"],
+              Hindi: ["फ्री प्लान की लिमिट के अंदर चले", "डुप्लीकेट एंट्री न बने", "एरर आने पर अलर्ट मिले", "टेस्टिंग सैंपल डेटा साथ मिले"],
+              English: ["Stay strictly within free-tier quotas", "Deduplicate matching records", "Error handler + retry alert", "Include sample JSON & test checklist"]
+            }
+          }
+        ],
+        deepQuestions: [
+          {
+            key: "compliance_auth",
+            q: {
+              Hinglish: "Connections aur official/unofficial approach mein kya chahiye?",
+              Hindi: "कनेक्शन के लिए आधिकारिक या सिंपल तरीका कौन-सा चाहिए?",
+              English: "Do you prefer official business channels or lightweight alternatives?"
+            },
+            why: {
+              Hinglish: "Unofficial WhatsApp bridges account ban risk laate hain, jabki official Cloud setups safe rehte hain.",
+              Hindi: "सुरक्षित तरीके से अकाउंट ब्लॉक होने का ख़तरा नहीं रहता।",
+              English: "Helps avoid account bans and fragile workarounds."
+            },
+            opts: {
+              Hinglish: ["Official WhatsApp Cloud / verified webhook", "Google Forms / Tally.so to Sheets first", "Step-by-step screenshots-style instructions", "Rate limit / privacy masking notes"],
+              Hindi: ["आधिकारिक WhatsApp / सेफ वेबहुक", "पहले Google Forms से शीट", "एकदम आसान स्टेप-बाय-स्टेप गाइड", "प्राइवेसी और लिमिट के टिप्स"],
+              English: ["Official verified webhook / Cloud channel", "Fallback via Forms to Sheets", "Exact click-by-click setup steps", "Privacy & rate-limit safeguards"]
+            }
+          },
+          {
+            key: "handoff_scale",
+            q: {
+              Hinglish: "Aage expected daily volume kitna hoga?",
+              Hindi: "रोज़ाना लगभग कितने मैसेज या एंट्रीज़ आने की उम्मीद है?",
+              English: "What expected daily/monthly volume should this handle?"
+            },
+            why: {
+              Hinglish: "Free quotas (operations/month) design ko seedha affect karte hain.",
+              Hindi: "वॉल्यूम के हिसाब से सही फ्री टूल चुना जाता है।",
+              English: "Ensures monthly operation limits are not exhausted unexpectedly."
+            },
+            opts: {
+              Hinglish: ["Low (5–20 entries/day)", "Medium (20–100 entries/day)", "High (100+ entries/day)", "Sirf personal testing / prototype"],
+              Hindi: ["कम (5–20 प्रति दिन)", "मीडियम (20–100 प्रति दिन)", "ज़्यादा (100+ प्रति दिन)", "सिर्फ पर्सनल टेस्टिंग"],
+              English: ["Low (5–20/day)", "Medium (20–100/day)", "High (100+/day)", "Personal prototype / testing"]
+            }
+          }
+        ],
+        examples: `### SAMPLE PAYLOAD & SHEET ROW EXAMPLE\n- **Incoming JSON:** \`{"name":"Rohit Verma","phone":"+91-98XXXXXX10","message":"Bulk order rate list please","timestamp":"2026-12-21T15:30:00+05:30"}\`\n- **Expected Sheet Columns:** \`Timestamp | Name | Phone | Intent | Status (New) | Follow-Up Done (No)\``
+      },
+
+      study_exam: {
+        label: { Hinglish: "Study / Research / Exam Prep", Hindi: "पढ़ाई / रिसर्च / परीक्षा", English: "Study / Research / Exam Prep" },
+        match: /study|पढ़ाई|exam|परीक्षा|upsc|cds|ssc|bank|banking|rbi|cat|notes|नोट्स|syllabus|college|कॉलेज|project|report|सर्वे|survey|research|essay|निबंध|thesis|homework|math|physics|history|polity/i,
+        role: "Senior Academic Researcher, Competitive Exam Mentor & Structured Technical Writer",
+        questions: [
+          {
+            key: "study_goal",
+            q: {
+              Hinglish: "Aapka main purpose aur level kya hai?",
+              Hindi: "आपका मुख्य उद्देश्य और स्तर (Level) क्या है?",
+              English: "What is your exact goal and academic/exam level?"
+            },
+            why: {
+              Hinglish: "College report, exam revision, aur beginner concept clarity ka depth alag hota hai.",
+              Hindi: "कॉलेज रिपोर्ट और परीक्षा तैयारी का पैटर्न अलग होता है।",
+              English: "Calibrates rigor, terminology, and formatting to your exact standard."
+            },
+            opts: {
+              Hinglish: ["Competitive Exam Prep (SSC / Bank / UPSC / CDS)", "College Assignment / Project Report", "Zero-to-Hero Concept Understanding", "Fast Last-Minute Revision Sheet"],
+              Hindi: ["प्रतियोगी परीक्षा (SSC / Bank / UPSC / CDS)", "कॉलेज असाइनमेंट / प्रोजेक्ट रिपोर्ट", "बिल्कुल बेसिक से समझना", "आख़िरी समय की रिवीज़न शीट"],
+              English: ["Competitive Exam Prep", "College Project / Survey Report", "Deep Concept Learning from Scratch", "Quick Last-Minute Revision Notes"]
+            }
+          },
+          {
+            key: "output_format_study",
+            q: {
+              Hinglish: "Notes ya report kis format mein sabse useful rahegi?",
+              Hindi: "नोट्स या रिपोर्ट किस फॉर्मेट में सबसे बेहतर रहेगी?",
+              English: "Which structure helps you absorb or submit this best?"
+            },
+            why: {
+              Hinglish: "Structured tables, mnemonics aur PYQ patterns recall ko double kar dete hain.",
+              Hindi: "टेबल, ट्रिक्स और उदाहरण से चीज़ें जल्दी याद होती हैं।",
+              English: "Boosts retention or aligns neatly with university rubric requirements."
+            },
+            opts: {
+              Hinglish: ["Comparison Tables + Bullet Points", "Solved Examples + Practice MCQs", "Formal Report (Intro, Methodology, Findings, Conclusion)", "Memory Tricks / Mnemonics + Quick Summary"],
+              Hindi: ["तुलना वाली टेबल + बुलेट पॉइंट्स", "हल किए गए उदाहरण + प्रैक्टिस प्रश्न", "फ़ॉर्मल रिपोर्ट स्ट्रक्चर", "याद रखने की ट्रिक्स + शॉर्ट समरी"],
+              English: ["Tables + Scannable Bullets", "Worked Examples + Practice MCQs", "Formal Academic Report Sections", "Mnemonics + One-Page Summary"]
+            }
+          },
+          {
+            key: "depth_constraints",
+            q: {
+              Hinglish: "Kitni detail aur accuracy rules lagane chahiye?",
+              Hindi: "कितनी गहराई और सटीकता (Accuracy) चाहिए?",
+              English: "What depth and fact-checking guardrails should apply?"
+            },
+            why: {
+              Hinglish: "Exams aur reports mein verified facts aur common traps mention hona zaroori hai.",
+              Hindi: "परीक्षा में गलत जानकारी से बचने के लिए स्पष्ट नियम ज़रूरी हैं।",
+              English: "Prevents fabricated citations, dates, or hand-wavy explanations."
+            },
+            opts: {
+              Hinglish: ["High-yield priority topics first", "Har concept ke saath Indian exam context", "Common mistakes & tricky exceptions highlight", "Unverified stats/citations invent mat karna"],
+              Hindi: ["सबसे ज़रूरी टॉपिक्स पहले", "भारतीय परीक्षा पैटर्न के उदाहरण", "आसान गलतियां व अपवाद अलग से बताएं", "कोई मनगढ़ंत आंकड़े न दें"],
+              English: ["Prioritize high-yield topics first", "Include practical exam traps/exceptions", "Step-by-step worked derivations", "Flag any uncertain facts; zero invented citations"]
+            }
+          },
+          {
+            key: "study_lang",
+            q: {
+              Hinglish: "Final answer kis language mein chahiye?",
+              Hindi: "अंतिम जवाब किस भाषा में चाहिए?",
+              English: "Which language should the study guide/report use?"
+            },
+            why: {
+              Hinglish: "Technical terms English mein aur explanation easy language mein jaldi samajh aata hai.",
+              Hindi: "आसान भाषा में पढ़ाई तेज़ी से समझ आती है।",
+              English: "Matches your reading and exam-writing comfort."
+            },
+            opts: {
+              Hinglish: ["Easy Hinglish (Key terms in English)", "Formal Academic English", "Hindi (Devanagari)", "Bilingual short summary"],
+              Hindi: ["आसान Hinglish (मुख्य शब्द English में)", "फ़ॉर्मल इंग्लिश", "शुद्ध हिंदी (Devanagari)", "हिंदी + इंग्लिश दोनों"],
+              English: ["Clear Formal English", "Easy Hinglish + English terms", "Hindi (Devanagari)", "Bilingual Summary"]
+            }
+          }
+        ],
+        deepQuestions: [
+          {
+            key: "time_window",
+            q: {
+              Hinglish: "Aapke paas taiyari ya submission ke liye kitna time hai?",
+              Hindi: "आपके पास तैयारी या जमा करने के लिए कितना समय है?",
+              English: "What time constraint or target deadline applies?"
+            },
+            why: {
+              Hinglish: "1 din ka crash plan aur 1 mahine ka deep plan alag banta hai.",
+              Hindi: "समय के हिसाब से प्लान छोटा या विस्तृत बनता है।",
+              English: "Tailors scope and pacing realistically."
+            },
+            opts: {
+              Hinglish: ["Aaj / 1–2 din (Fast-track)", "1 hafta (Focused sprint)", "1 mahina+ (Thorough mastery)", "Koi fixed deadline nahi"],
+              Hindi: ["1–2 दिन (फास्ट ट्रैक)", "1 सप्ताह", "1 महीना या ज़्यादा", "कोई तय समय नहीं"],
+              English: ["1–2 Days (Crash Plan)", "1 Week Sprint", "1 Month+ Deep Plan", "Flexible / Self-Paced"]
+            }
+          },
+          {
+            key: "practice_check",
+            q: {
+              Hinglish: "End mein testing ya self-check kya add karein?",
+              Hindi: "अंत में प्रैक्टिस या जांच के लिए क्या शामिल करें?",
+              English: "What verification or active-recall element should be appended?"
+            },
+            why: {
+              Hinglish: "Active recall quiz padhi hui cheez ko long-term memory mein fix karta hai.",
+              Hindi: "क्विज़ और चेकलिस्ट से तैयारी पक्की होती है।",
+              English: "Converts passive reading into measurable mastery."
+            },
+            opts: {
+              Hinglish: ["5–10 MCQs with Answer Key & Explanations", "Short Viva / Interview Q&A", "Submission / Formatting Checklist", "Flashcard-style Rapid Fire Qs"],
+              Hindi: ["5–10 MCQ उत्तर व व्याख्या के साथ", "छोटे वाइवा/इंटरव्यू सवाल", "सबमिशन चेकलिस्ट", "रैपिड फायर फ्लैशकार्ड"],
+              English: ["5–10 MCQs with Explanations", "Viva / Oral Exam Q&A", "Submission Quality Checklist", "Active-Recall Flashcards"]
+            }
+          }
+        ],
+        examples: `### EXPECTED EXPLANATION PATTERN\n- **Concept:** State in 1 crisp line -> **Real Example:** Give 1 relatable illustration -> **Exam Trap:** Highlight what students commonly confuse -> **Quick Check:** 1 practice question with answer.`
+      },
+
+      fitness_diet: {
+        label: { Hinglish: "Fitness / Workout / Diet", Hindi: "फ़िटनेस / जिम / डाइट", English: "Fitness / Workout / Diet" },
+        match: /gym|जिम|workout|वर्कआउट|diet|डाइट|weight loss|fat loss|muscle|वजन|fitness|exercise|protein|meal plan|yoga|योग/i,
+        role: "Certified Strength & Conditioning Coach and Practical Indian Nutrition Planner",
+        questions: [
+          {
+            key: "fit_goal",
+            q: {
+              Hinglish: "Aapka main fitness goal kya hai?",
+              Hindi: "आपका मुख्य फ़िटनेस लक्ष्य क्या है?",
+              English: "What is your primary fitness objective?"
+            },
+            why: {
+              Hinglish: "Fat loss, lean muscle aur strength ki calories aur rep ranges alag hoti hain.",
+              Hindi: "फैट लॉस और मसल गेन के लिए अलग डाइट व वर्कआउट होता है।",
+              English: "Sets calories, macros, intensity, and training split accurately."
+            },
+            opts: {
+              Hinglish: ["Fat Loss + Muscle Retention", "Muscle Gain / Hypertrophy", "Strength & Stamina Building", "General Daily Fitness & Mobility"],
+              Hindi: ["फैट लॉस + फिटनेस", "मसल गेन / बॉडी बिल्डिंग", "स्ट्रेंथ और स्टैमिना", "सामान्य रोज़ की फिटनेस"],
+              English: ["Fat Loss & Muscle Retention", "Muscle Gain / Hypertrophy", "Strength & Conditioning", "General Fitness & Mobility"]
+            }
+          },
+          {
+            key: "diet_pref",
+            q: {
+              Hinglish: "Food preference aur meal routine kaisa hai?",
+              Hindi: "खान-पान की पसंद और रोज़ का रूटीन कैसा है?",
+              English: "What dietary preferences and meal constraints apply?"
+            },
+            why: {
+              Hinglish: "Simple Indian ghar ke khane se consistency aur budget dono maintain rehte hain.",
+              Hindi: "घर के उपलब्ध खाने से प्लान फॉलो करना आसान रहता है।",
+              English: "Ensures affordable, practical meal options you will actually stick to."
+            },
+            opts: {
+              Hinglish: ["Vegetarian (Indian Ghar ka Khana)", "Eggetarian (Veg + Eggs)", "Non-Vegetarian (Chicken/Fish/Eggs)", "High-Protein Budget Student Meals"],
+              Hindi: ["शाकाहारी (घर का भारतीय खाना)", "एगेटेरियन (वेज + अंडे)", "मांसाहारी (चिकन/अंडे/मछली)", "बजट फ्रेंडली हाई-प्रोटीन डाइट"],
+              English: ["Vegetarian Indian Home Meals", "Eggetarian (Veg + Eggs)", "Non-Vegetarian", "Budget High-Protein Meals"]
+            }
+          },
+          {
+            key: "schedule_gear",
+            q: {
+              Hinglish: "Aap kahan aur hafte mein kitne din workout karte hain?",
+              Hindi: "आप कहां और हफ्ते में कितने दिन वर्कआउट करते हैं?",
+              English: "Where and how many days per week can you train?"
+            },
+            why: {
+              Hinglish: "Full gym split aur home bodyweight routine bilkul alag design hote hain.",
+              Hindi: "जिम और घर के वर्कआउट की एक्सरसाइज़ अलग होती हैं।",
+              English: "Matches exercise selection directly to equipment and recovery time."
+            },
+            opts: {
+              Hinglish: ["Full Gym (5–6 days/week)", "Full Gym (3–4 days/week)", "Home Workout (Dumbbells / Bodyweight)", "Morning Walk / Cardio + Stretching"],
+              Hindi: ["जिम (5–6 दिन/हफ्ता)", "जिम (3–4 दिन/हफ्ता)", "घर पर वर्कआउट", "वॉक/कार्डियो और स्ट्रेचिंग"],
+              English: ["Commercial Gym (5–6 days/wk)", "Commercial Gym (3–4 days/wk)", "Home Workout (Minimal Gear)", "Cardio + Mobility"]
+            }
+          },
+          {
+            key: "fit_lang",
+            q: {
+              Hinglish: "Plan kis bhasha aur format mein chahiye?",
+              Hindi: "प्लान किस भाषा और फॉर्मेट में चाहिए?",
+              English: "What format and language works best for your plan?"
+            },
+            why: {
+              Hinglish: "Weekly table ko phone par dekhkar follow karna sabse aasaan rehta hai.",
+              Hindi: "टेबल फॉर्मेट में प्लान देखना और फॉलो करना सरल होता है।",
+              English: "Makes tracking sets, reps, and grams effortless."
+            },
+            opts: {
+              Hinglish: ["Weekly Table (Sets, Reps, Rest + Indian Meals) — Hinglish", "Detailed Day-by-Day Table — English", "Simple Checklist — Hindi", "Macro Targets + Swap Options included"],
+              Hindi: ["वीकली टेबल — आसान Hinglish", "डिटेल्ड टेबल — इंग्लिश", "सिंपल चेकलिस्ट — हिंदी", "प्रोटीन/कैलोरी विकल्पों के साथ"],
+              English: ["Weekly Table (English)", "Weekly Table (Hinglish)", "Simple Checklist (Hindi)", "Table + Budget Food Swaps"]
+            }
+          }
+        ],
+        deepQuestions: [
+          {
+            key: "safety_experience",
+            q: {
+              Hinglish: "Aapka experience level aur koi injury/limitation hai?",
+              Hindi: "आपका अनुभव स्तर क्या है और क्या कोई चोट/दिक्कत है?",
+              English: "What is your training experience level and safety context?"
+            },
+            why: {
+              Hinglish: "Safe progression aur warmup injuries se bachate hain.",
+              Hindi: "सही वार्मअप और सावधानियां चोट से बचाती हैं।",
+              English: "Tailors volume, rest, and warm-ups safely."
+            },
+            opts: {
+              Hinglish: ["Beginner (0–6 months)", "Intermediate (6–24 months)", "Advanced (2+ years)", "Include warm-up & form cues / doctor caveat"],
+              Hindi: ["नया / शुरुआती", "मध्यम अनुभव", "एडवांस्ड", "वॉर्मअप और फॉर्म गाइड ज़रूरी है"],
+              English: ["Beginner (0–6 mo)", "Intermediate (6–24 mo)", "Advanced (2+ yr)", "Include Warm-Up & Injury-Safe Swaps"]
+            }
+          },
+          {
+            key: "tracking_habits",
+            q: {
+              Hinglish: "Progress track karne ke liye kya add karein?",
+              Hindi: "प्रगति (Progress) ट्रैक करने के लिए क्या जोड़ें?",
+              English: "How should progress tracking and plateaus be handled?"
+            },
+            why: {
+              Hinglish: "Progressive overload rules bina ruke results dilate hain.",
+              Hindi: "प्रोग्रेस ट्रैक करने से लगातार सुधार होता है।",
+              English: "Turns a static list into a results-driven multi-week system."
+            },
+            opts: {
+              Hinglish: ["Weekly weight & waist measurement tracker", "Progressive overload rule (kab weight badhayein)", "Rest, hydration & sleep target", "Eating-out / festive meal swap tips"],
+              Hindi: ["वीकली प्रोग्रेस ट्रैकर", "वेट बढ़ाने के नियम", "पानी और नींद का लक्ष्य", "बाहर खाने पर स्मार्ट विकल्प"],
+              English: ["Weekly tracking table", "Progressive overload rules", "Hydration & sleep checklist", "Travel/eating-out swaps"]
+            }
+          }
+        ],
+        examples: `### SAMPLE TABLE FORMAT\n| Meal | Indian Food Option | Approx Protein |\n| :--- | :--- | :--- |\n| Breakfast | 3 boiled eggs / 100g paneer bhurji + 2 roti | ~18–20g |`
+      },
+
+      general: {
+        label: { Hinglish: "Smart Custom Prompt", Hindi: "कस्टम प्रॉम्प्ट", English: "Smart Custom Prompt" },
+        match: /.*/,
+        role: "Senior AI Solutions Architect & Domain Specialist",
+        questions: [
+          {
+            key: "goal_audience",
+            q: {
+              Hinglish: "Iska main goal kya hai aur yeh kis audience ke liye hai?",
+              Hindi: "इस काम का मुख्य लक्ष्य और टारगेट ऑडियंस कौन है?",
+              English: "Who is the target audience and primary goal of this task?"
+            },
+            why: {
+              Hinglish: "Audience aur goal clear hone par AI bilkul sahi tone aur level chunta hai.",
+              Hindi: "इससे AI को सही टोन और स्तर चुनने में मदद मिलती है।",
+              English: "Anchors vocabulary, depth, and tone directly to the reader."
+            },
+            opts: {
+              Hinglish: ["General Public / Customers", "Beginners / Students", "Business / Professional Clients", "Mere personal use ke liye"],
+              Hindi: ["आम लोग / ग्राहक", "स्टूडेंट्स / शुरुआती लोग", "बिज़नेस क्लाइंट्स", "मेरे निजी उपयोग के लिए"],
+              English: ["General Public / Customers", "Beginners / Students", "Business / Professional Clients", "Personal Productivity"]
+            }
+          },
+          {
+            key: "style_depth",
+            q: {
+              Hinglish: "Aapko output kis style aur detail level mein chahiye?",
+              Hindi: "आपको आउटपुट किस स्टाइल और गहराई में चाहिए?",
+              English: "What depth, tone, and structure should the response follow?"
+            },
+            why: {
+              Hinglish: "Taaki AI na bahut chhota vague jawab de aur na faltu lamba.",
+              Hindi: "ताकि जवाब न बहुत छोटा हो और न ही अनावश्यक लंबा।",
+              English: "Balances brevity with actionable completeness."
+            },
+            opts: {
+              Hinglish: ["Step-by-step actionable guide", "Ready-to-use template / complete draft", "Short & crisp bullet points", "Deep analytical breakdown"],
+              Hindi: ["स्टेप-बाय-स्टेप प्रैक्टिकल गाइड", "रेडी-टू-यूज़ पूरा टेम्पलेट", "छोटा और पॉइंट-टू-पॉइंट", "पूरी गहराई के साथ विश्लेषण"],
+              English: ["Step-by-step actionable guide", "Ready-to-use complete template", "Concise bullet summary", "Deep comprehensive analysis"]
+            }
+          },
+          {
+            key: "constraints",
+            q: {
+              Hinglish: "Kaun se rules ya cheezein ismein zaroor honi chahiye?",
+              Hindi: "कौन-सी खास चीज़ें या नियम इसमें ज़रूर शामिल हों?",
+              English: "Which specific elements or constraints must be enforced?"
+            },
+            why: {
+              Hinglish: "Clear guardrails generic filler aur missing steps ko rokte hain.",
+              Hindi: "स्पष्ट नियमों से ज़रूरी बातें छूटती नहीं हैं।",
+              English: "Eliminates fluff and ensures practical applicability."
+            },
+            opts: {
+              Hinglish: ["Real-world examples ke saath", "Budget / Free options ko priority", "Common mistakes avoid karne ki checklist", "Zero placeholders — complete output"],
+              Hindi: ["रियल उदाहरणों के साथ", "कम बजट / फ्री विकल्प पहले", "गलतियों से बचने की चेकलिस्ट", "पूरा व अधूरा-रहित जवाब"],
+              English: ["Include concrete real-world examples", "Prioritize free / low-budget options", "Add mistakes-to-avoid checklist", "Zero placeholders; complete output"]
+            }
+          },
+          {
+            key: "output_lang",
+            q: {
+              Hinglish: "AI Agent ko final jawab kis bhasha mein dena chahiye?",
+              Hindi: "AI एजेंट को अंतिम जवाब किस भाषा में देना चाहिए?",
+              English: "In which language should the AI Agent deliver the final answer?"
+            },
+            why: {
+              Hinglish: "Language pehle fix karne se result turant use karne layak banta hai.",
+              Hindi: "भाषा पहले से तय होने पर दोबारा अनुवाद नहीं करना पड़ता।",
+              English: "Locks output language from token one."
+            },
+            opts: {
+              Hinglish: ["Professional English", "Easy Hinglish (Roman Hindi + English)", "Hindi (Devanagari)", "Output English mein + short Hinglish summary"],
+              Hindi: ["प्रोफेशनल इंग्लिश", "आसान Hinglish", "शुद्ध हिंदी (Devanagari)", "इंग्लिश + हिंदी संक्षिप्त सारांश"],
+              English: ["Professional English", "Easy Hinglish", "Hindi (Devanagari)", "English + simple summary"]
+            }
+          }
+        ],
+        deepQuestions: [
+          {
+            key: "success_criteria",
+            q: {
+              Hinglish: "Aap kaise manenge ki AI ka output bilkul perfect hai?",
+              Hindi: "आपके हिसाब से एक परफेक्ट आउटपुट कैसा दिखना चाहिए?",
+              English: "What defines a successful, ready-to-use final output?"
+            },
+            why: {
+              Hinglish: "Success criteria dene se AI khud apna jawab check karke behtar karta hai.",
+              Hindi: "सही मानदंड देने से जवाब की गुणवत्ता बेहतर होती है।",
+              English: "Gives the AI an objective quality bar to self-check against."
+            },
+            opts: {
+              Hinglish: ["Copy-paste karte hi directly use ho jaye", "Simple words — bina heavy jargon ke", "Tables, checklists aur clear headings hon", "Next action steps clearly likhe hon"],
+              Hindi: ["तुरंत इस्तेमाल हो सके", "बिल्कुल आसान भाषा", "साफ़ टेबल और चेकलिस्ट", "अगले स्टेप्स साफ़ लिखे हों"],
+              English: ["Immediately usable as-is", "Simple jargon-free wording", "Tables, headings & checklists", "Clear prioritized next steps"]
+            }
+          },
+          {
+            key: "edge_cases",
+            q: {
+              Hinglish: "Agar koi detail missing ho toh AI ko kya karna chahiye?",
+              Hindi: "अगर कोई जानकारी कम लगे तो AI को क्या करना चाहिए?",
+              English: "How should the AI handle minor missing details?"
+            },
+            why: {
+              Hinglish: "Avoids wrong assumptions ya befaltu guesswork.",
+              Hindi: "गलत अनुमान लगाने से बचाता है।",
+              English: "Prevents unwanted guesses on critical parameters."
+            },
+            opts: {
+              Hinglish: ["Best practical default assume karke mention kare", "Critical detail par pehle mujhse pooche", "2 options compare karke best recommend kare", "Limitations aur risks clearly bataye"],
+              Hindi: ["सही डिफ़ॉल्ट चुनकर स्पष्ट बताए", "ज़रूरी कमी होने पर पहले पूछे", "2 विकल्प तुलना करके सुझाव दे", "सीमाएं और सावधानियां बताए"],
+              English: ["State smart default assumptions explicitly", "Ask before guessing critical details", "Compare 2 options & recommend one", "Call out limitations & edge cases"]
+            }
+          }
+        ],
+        examples: `### FEW-SHOT OUTPUT PATTERN\n- **Vague Output (Avoid):** "Try planning your work clearly and using good tools."\n- **Target Output (Deliver):** Provide a numbered step-by-step table with exact actions, owner/tool, expected result, and a 3-point verification checklist.`
+      }
+    };
+
+    const AGENT_GUIDES = {
+      "ChatGPT / Gemini / Claude": {
+        focus: "Apply structured reasoning, break down trade-offs, and present clear executive-level answers without filler.",
+        tip: "Upar 'Copy Advanced Prompt' par click karein aur seedhe ChatGPT, Gemini, ya Claude ki nayi chat mein paste kar dein."
+      },
+      "Website & App Builder": {
+        focus: "Deliver clean, responsive, fully wired code with zero stubs, accessible UI states, and mobile-first styling.",
+        tip: "Copy karke Bolt, Cursor, Lovable, ya kisi AI coding chat ki nayi session mein paste karein taaki complete UI & logic ek saath bane."
+      },
+      "Content & YouTube Agent": {
+        focus: "Optimize for strong first-5-second hook, natural spoken rhythm, audience retention, visual cues, and a single crisp CTA.",
+        tip: "Paste karne ke baad agar script zyada lambi ya chhoti lage, toh sirf 1 line bolkar pacing adjust karwa sakte hain."
+      },
+      "Automation Agent": {
+        focus: "Specify exact trigger, node/module names, field mapping JSON, duplicate protection, error routing, and free-tier efficiency.",
+        tip: "Is prompt ko n8n, Make.com, ya AI chat mein paste karein aur sample payload ke saath step-by-step build aur test karein."
+      },
+      "Study & Research Agent": {
+        focus: "Ensure conceptual accuracy, structured revision tables, relatable examples, common pitfalls, and zero fabricated facts.",
+        tip: "Exam prep ke liye paste karne ke baad end mein 'Ab mera 5 MCQ test lo' likhkar quick revision bhi kar sakte hain."
+      }
+    };
+
+    let selectedAgent = AI_AGENTS[0].id;
+    let selectedQuestionLang = "Hinglish";
+    let currentRawPrompt = "";
+    let currentDomainKey = "general";
+    let logicalQuestions = [];
+    let deepQuestionsAdded = false;
+    let currentMasterPrompt = "";
+    let currentPromptState = { examples: false, xml: false, strict: false, hinglish: false };
+    let activeOutputTab = "formatted";
+    let promptHistory = [];
+
+    function escapeHtml(text) {
+      if (text === null || text === undefined) return "";
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        success: "border-emerald-500/50 bg-obsidian-900/95 text-emerald-200",
+        error: "border-rose-500/50 bg-obsidian-900/95 text-rose-200",
+        info: "border-cyan-500/50 bg-obsidian-900/95 text-slate-100"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border ${colors[type] || colors.info} shadow-2xl backdrop-blur-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" class="text-slate-400 hover:text-white font-bold" onclick="this.parentElement.remove()">✕</button>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function copyTextSafe(text, msg = "Copied!") {
+      if (!text) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg, "success")).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(msg, "success");
+      } catch (e) {
+        showToast("Copy failed. Please select text manually.", "error");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function detectInputLanguageLabel(text) {
+      const t = text.trim();
+      if (!t) return "Auto-Detect";
+      if (/[\u0900-\u097F]/.test(t)) return "हिंदी (Devanagari)";
+      if (/\b(mujhe|mujhko|chahiye|banao|bnana|bna|kaise|kya|hai|hain|liye|karna|krna|karo|pe|par|mein|me|aur|ya|ek|ko|ka|ki|ke|taaki|mera|meri|mere|apne|apni|accha|bht|bahut|wala|wali|wale|likhwani|karni|banani|karke|wale)\b/i.test(t)) {
+        return "Hinglish Detected";
+      }
+      return "English Detected";
+    }
+
+    function detectDomainKey(rawText, agent) {
+      if (DOMAIN_PACKS.ecommerce_web.match.test(rawText)) return "ecommerce_web";
+      if (DOMAIN_PACKS.automation.match.test(rawText)) return "automation";
+      if (DOMAIN_PACKS.youtube_content.match.test(rawText)) return "youtube_content";
+      if (DOMAIN_PACKS.fitness_diet.match.test(rawText)) return "fitness_diet";
+      if (DOMAIN_PACKS.study_exam.match.test(rawText)) return "study_exam";
+      if (DOMAIN_PACKS.website_app.match.test(rawText)) return "website_app";
+
+      // Fall back cleanly using selected Target AI Agent
+      if (agent === "Website & App Builder") return "website_app";
+      if (agent === "Content & YouTube Agent") return "youtube_content";
+      if (agent === "Automation Agent") return "automation";
+      if (agent === "Study & Research Agent") return "study_exam";
+      return "general";
+    }
+
+    function renderAgentSelector() {
+      const grid = document.getElementById("agent-selector-grid");
+      grid.innerHTML = AI_AGENTS.map((agent, idx) => {
+        const active = agent.id === selectedAgent;
+        const span = agent.fullWidth ? "sm:col-span-2" : "";
+        return `
+          <button
+            type="button"
+            onclick="selectAgentByIndex(${idx})"
+            class="${span} text-left p-3.5 rounded-xl border transition-all flex items-center gap-3 ${
+              active
+                ? "bg-indigo-600/20 border-indigo-500 text-white shadow-md"
+                : "bg-obsidian-950/80 border-slate-800 text-slate-300 hover:border-slate-700"
+            }"
+          >
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+              active ? "bg-indigo-500/30 text-cyan-300" : "bg-slate-800 text-slate-400"
+            }">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${agent.icon}</svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold truncate">${escapeHtml(agent.title)}</div>
+              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(agent.sub)}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectAgent(id) {
+      selectedAgent = id;
+      renderAgentSelector();
+    }
+
+    function selectAgentByIndex(idx) {
+      if (AI_AGENTS[idx]) {
+        selectedAgent = AI_AGENTS[idx].id;
+        renderAgentSelector();
+      }
+    }
+
+    function selectQuestionLang(lang) {
+      selectedQuestionLang = lang;
+      document.querySelectorAll(".qlang-btn").forEach(btn => {
+        const isMatch = btn.dataset.qlang === lang;
+        btn.className = isMatch
+          ? "qlang-btn py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition-all bg-indigo-600/20 border-indigo-500 text-white"
+          : "qlang-btn py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-semibold transition-all bg-obsidian-950/80 border-slate-800 text-slate-300 hover:border-slate-700";
+      });
+    }
+
+    function fillExample(promptText, agentId, qLang) {
+      const ta = document.getElementById("raw-prompt-input");
+      ta.value = promptText;
+      document.getElementById("live-lang-badge").textContent = detectInputLanguageLabel(promptText);
+      if (agentId) selectAgent(agentId);
+      if (qLang) selectQuestionLang(qLang);
+      ta.focus();
+      showToast("Example loaded! Click 'Analyze & Ask Logical Questions'.", "info");
+    }
+
+    function clearRawInput() {
+      const ta = document.getElementById("raw-prompt-input");
+      ta.value = "";
+      document.getElementById("live-lang-badge").textContent = "Auto-Detect";
+      ta.focus();
+    }
+
+    function goToStep(stepNum) {
+      [1, 2, 3].forEach(n => {
+        const sec = document.getElementById(`step-${n}-container`);
+        const pill = document.getElementById(`step-pill-${n}`);
+        if (n === stepNum) {
+          sec.classList.remove("hidden");
+          pill.disabled = false;
+          pill.className = "flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2.5 rounded-xl bg-indigo-600/20 border border-indigo-500/50 text-white text-xs sm:text-sm font-bold transition-all";
+          pill.querySelector("span").className = "w-6 h-6 rounded-lg bg-indigo-500 text-white flex items-center justify-center text-xs font-extrabold shrink-0";
+        } else {
+          sec.classList.add("hidden");
+          const isUnlocked = (n === 1) || (n === 2 && logicalQuestions.length > 0) || (n === 3 && Boolean(currentMasterPrompt));
+          pill.disabled = !isUnlocked;
+          pill.className = isUnlocked
+            ? "flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2.5 rounded-xl border border-slate-800 bg-obsidian-950/60 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition-all"
+            : "flex items-center justify-center sm:justify-start gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-slate-500 text-xs sm:text-sm font-semibold transition-all disabled:cursor-not-allowed";
+          pill.querySelector("span").className = "w-6 h-6 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center text-xs font-extrabold shrink-0";
+        }
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function hydrateQuestion(item, lang) {
+      return {
+        key: item.key,
+        question: item.q[lang] || item.q.Hinglish,
+        whyImportant: item.why[lang] || item.why.Hinglish,
+        options: item.opts[lang] || item.opts.Hinglish,
+        answer: ""
+      };
+    }
+
+    function analyzeAndAskQuestions() {
+      const rawInput = document.getElementById("raw-prompt-input").value.trim();
+      if (!rawInput) {
+        showToast("Pehle apna normal idea likhein!", "error");
+        document.getElementById("raw-prompt-input").focus();
+        return;
+      }
+
+      currentRawPrompt = rawInput;
+      currentDomainKey = detectDomainKey(rawInput, selectedAgent);
+      deepQuestionsAdded = false;
+      const pack = DOMAIN_PACKS[currentDomainKey] || DOMAIN_PACKS.general;
+
+      logicalQuestions = pack.questions.map(item => hydrateQuestion(item, selectedQuestionLang));
+
+      document.getElementById("step2-domain-badge").textContent = pack.label[selectedQuestionLang] || pack.label.Hinglish;
+      document.getElementById("step2-topic-summary").textContent =
+        selectedQuestionLang === "Hindi"
+          ? "बेहतर प्रॉम्प्ट के लिए इन 4 ज़रूरी सवालों के जवाब दें"
+          : selectedQuestionLang === "English"
+          ? "Answer these 4 logical questions to build your prompt"
+          : "Best result ke liye in 4 logical sawaalon ke jawab chunein";
+      document.getElementById("step2-original-quote").textContent = `Aapka Idea: "${currentRawPrompt}" • Agent: ${selectedAgent}`;
+
+      const moreBtn = document.getElementById("more-questions-btn");
+      moreBtn.disabled = false;
+      moreBtn.innerHTML = `<span>+ Ask 2 More Deep Questions</span>`;
+
+      renderQuestionsList();
+      goToStep(2);
+    }
+
+    function renderQuestionsList() {
+      const container = document.getElementById("questions-list-container");
+      container.innerHTML = logicalQuestions.map((q, index) => {
+        const selectedParts = q.answer ? q.answer.split(", ").map(s => s.trim()).filter(Boolean) : [];
+        const chipsHtml = q.options.map((opt, optIdx) => {
+          const isSelected = selectedParts.includes(opt);
+          return `
+            <button
+              type="button"
+              onclick="toggleOptionChip(${index}, ${optIdx})"
+              class="text-left px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all ${
+                isSelected
+                  ? "bg-indigo-600/25 border-indigo-400 text-white shadow-sm"
+                  : "bg-obsidian-950/90 border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white"
+              }"
+            >
+              ${isSelected ? "✓ " : "+ "}${escapeHtml(opt)}
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg space-y-3.5">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/35 flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5">
+                Q${index + 1}
+              </span>
+              <div class="space-y-1">
+                <h3 class="text-sm sm:text-base font-bold text-white leading-snug">${escapeHtml(q.question)}</h3>
+                <p class="text-[11px] sm:text-xs text-cyan-300/90">
+                  <span class="font-semibold">Why this matters:</span> ${escapeHtml(q.whyImportant)}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pl-0 sm:pl-10">
+              ${chipsHtml}
+            </div>
+
+            <div class="pl-0 sm:pl-10">
+              <input
+                type="text"
+                value="${escapeHtml(q.answer)}"
+                oninput="updateCustomAnswer(${index}, this.value)"
+                placeholder="Options click karein ya yahan apna custom jawab likhein..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950/90 border border-slate-800 focus:border-indigo-500 focus:outline-none text-xs sm:text-sm text-slate-100 placeholder-slate-500"
+              />
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleOptionChip(qIndex, optIdx) {
+      const q = logicalQuestions[qIndex];
+      if (!q || !q.options || q.options[optIdx] === undefined) return;
+      const optionText = q.options[optIdx];
+      let parts = q.answer ? q.answer.split(", ").map(s => s.trim()).filter(Boolean) : [];
+      if (parts.includes(optionText)) {
+        parts = parts.filter(p => p !== optionText);
+      } else {
+        parts.push(optionText);
+      }
+      q.answer = parts.join(", ");
+      renderQuestionsList();
+    }
+
+    function updateCustomAnswer(qIndex, val) {
+      if (logicalQuestions[qIndex]) {
+        logicalQuestions[qIndex].answer = val;
+      }
+    }
+
+    function askMoreDeepQuestions() {
+      if (deepQuestionsAdded) {
+        showToast("Extra deep questions already add ho chuke hain.", "info");
+        return;
+      }
+      const pack = DOMAIN_PACKS[currentDomainKey] || DOMAIN_PACKS.general;
+      const extras = (pack.deepQuestions || DOMAIN_PACKS.general.deepQuestions).map(item => hydrateQuestion(item, selectedQuestionLang));
+      logicalQuestions = [...logicalQuestions, ...extras];
+      deepQuestionsAdded = true;
+      renderQuestionsList();
+
+      const btn = document.getElementById("more-questions-btn");
+      btn.disabled = true;
+      btn.innerHTML = `<span>✓ 2 Deep Questions Added</span>`;
+      showToast("2 aur deep logical questions add ho gaye!", "success");
+    }
+
+    function buildMasterPromptText(stateFlags) {
+      const pack = DOMAIN_PACKS[currentDomainKey] || DOMAIN_PACKS.general;
+      const agentGuide = AGENT_GUIDES[selectedAgent] || AGENT_GUIDES["ChatGPT / Gemini / Claude"];
+      const isHinglish = stateFlags.hinglish;
+
+      const answeredItems = logicalQuestions.filter(q => q.answer.trim().length > 0);
+      const specsBlock = answeredItems.length > 0
+        ? answeredItems.map(q => `- **${q.question}** -> ${q.answer.trim()}`).join("\n")
+        : (isHinglish
+            ? "- Standard industry best practices apply karein aur practical assumption clearly mention karein."
+            : "- Apply proven industry best practices for any unspecified preferences and clearly state assumptions.");
+
+      const langRequirement = (() => {
+        const langQ = answeredItems.find(q => /language|bhasha|भाषा/i.test(q.question));
+        if (langQ) return langQ.answer.trim();
+        return isHinglish ? "Easy structured Hinglish (Roman Hindi + English technical terms)" : "Crisp, clear English";
+      })();
+
+      const strictRulesExtra = stateFlags.strict
+        ? (isHinglish
+            ? "\n- Har claim aur detail ko verify karein; koi bhi fake stats, invented names, ya placeholder text mat likhein.\n- Final response dene se pehle khud double-check karein ki user ki har requirement poori hui hai."
+            : "\n- Zero hallucination policy: never fabricate statistics, URLs, legal clauses, citations, or fake test results.\n- Self-audit checklist before finishing: confirm every requirement above is satisfied completely with zero truncated blocks or TODO stubs.")
+        : "";
+
+      const examplesSection = stateFlags.examples ? `\n\n${pack.examples}` : "";
+
+      if (stateFlags.xml) {
+        return `<role>
+Act as a ${pack.role} optimizing specifically for ${selectedAgent}.
+</role>
+
+<objective>
+Fulfill this core user request completely and accurately:
+"${currentRawPrompt}"
+</objective>
+
+<context>
+- Target AI Agent: ${selectedAgent}
+- Focus: ${agentGuide.focus}
+- Detected Domain: ${pack.label.English}
+- Final Deliverable Language: ${langRequirement}
+</context>
+
+<requirements>
+${specsBlock}
+</requirements>
+
+<workflow>
+1. ${isHinglish ? "Sabse pehle requirement ka crisp blueprint ya outline taiyar karein." : "Outline a concise execution plan before generating the full deliverable."}
+2. ${isHinglish ? "Har detail aur feature ko step-by-step complete implement karein." : "Execute every requirement end-to-end with concrete, ready-to-use depth."}
+3. ${isHinglish ? "Edge cases, mobile usability, aur common mistakes ko pehle se handle karein." : "Proactively handle edge cases, usability pitfalls, and error states."}
+4. ${isHinglish ? "End mein quick verification checklist aur next steps dein." : "Conclude with a brief verification checklist and practical next steps."}
+</workflow>
+
+<constraints>
+- ${isHinglish ? "Koi bhi placeholder, adhoora code, ya vague advice mat dein." : "Do NOT use placeholders, truncated snippets, or generic high-level advice."}
+- ${isHinglish ? "Formatting clean aur directly copy-paste usable rakhein." : "Keep structure scannable, practical, and immediately usable."}${strictRulesExtra}
+</constraints>${stateFlags.examples ? `\n\n<examples>\n${pack.examples.replace(/^###.*\n/, "")}\n</examples>` : ""}
+
+<output_format>
+${isHinglish ? "Clean Markdown headings, bullet checklists, aur code/table blocks (jahan zaroori ho) ke saath final jawab dein." : "Present the deliverable with clean Markdown headings, numbered steps, tables/checklists, and fenced code blocks where applicable."}
+</output_format>`;
+      }
+
+      if (isHinglish) {
+        return `### 1. ROLE & EXPERTISE
+Ek ${pack.role} ki tarah act karein jo ${selectedAgent} ke liye clear, complete aur ready-to-use output deta hai.
+
+### 2. OBJECTIVE & CONTEXT
+User ke is normal idea ko ek complete, high-standard deliverable mein badlein:
+> "${currentRawPrompt}"
+
+- **Detected Category:** ${pack.label.Hinglish}
+- **Target AI Agent:** ${selectedAgent}
+- **Output Language:** ${langRequirement}
+
+### 3. SPECIFIC REQUIREMENTS & USER ANSWERS
+${specsBlock}
+
+### 4. STEP-BY-STEP EXECUTION WORKFLOW
+1. **Plan & Blueprint:** Shuruat mein short roadmap ya structure outline karein.
+2. **Complete Execution:** Har point, feature ya section ko detail ke saath poora banayein — koi step skip na karein.
+3. **Practical Polish:** Real-life examples, edge cases aur common galtiyon ke fixes pehle se include karein.
+4. **Next Steps:** End mein concise testing/usage checklist dein.
+
+### 5. CONSTRAINTS & QUALITY GUARDRAILS
+- Koi bhi placeholder ("...", "baaki khud likhein") bilkul use na karein.
+- Faltu intro/outro ya lecture ke bina seedhe actionable output dein.${strictRulesExtra}${examplesSection}
+
+### 6. EXPECTED OUTPUT FORMAT
+Clean Markdown headings, bullet points, comparison tables (jahan useful ho), aur copy-paste ready blocks ka use karein.`;
+      }
+
+      return `### 1. ROLE & EXPERTISE
+Act as a ${pack.role}, tailoring your execution specifically for **${selectedAgent}**.
+
+### 2. OBJECTIVE & CONTEXT
+Transform the user's core request into a complete, production-ready deliverable:
+> "${currentRawPrompt}"
+
+- **Domain:** ${pack.label.English}
+- **Target AI Agent:** ${selectedAgent}
+- **Agent Focus:** ${agentGuide.focus}
+- **Final Output Language:** ${langRequirement}
+
+### 3. SPECIFIC REQUIREMENTS & USER PREFERENCES
+${specsBlock}
+
+### 4. STEP-BY-STEP EXECUTION WORKFLOW
+1. **Scope & Blueprint:** Briefly outline the architecture, plan, or structure before diving in.
+2. **Complete Execution:** Deliver every required section, workflow, script, or full runnable implementation with concrete depth.
+3. **Edge Cases & Quality Pass:** Address common pitfalls, error states, and real-world constraints proactively.
+4. **Actionable Wrap-Up:** Close with a concise verification checklist and prioritized next steps.
+
+### 5. CONSTRAINTS & QUALITY GUARDRAILS
+- Strictly avoid placeholders, truncated snippets, or generic high-level advice.
+- Keep language direct, well-structured, and zero-fluff.${strictRulesExtra}${examplesSection}
+
+### 6. EXPECTED OUTPUT FORMAT
+Deliver using crisp Markdown headings, numbered steps, tables where comparisons clarify choices, and fenced code or template blocks where applicable.`;
+    }
+
+    function computeScores() {
+      const words = currentRawPrompt.trim().split(/\s+/).filter(Boolean).length;
+      const beforeScore = Math.min(48, Math.max(18, 16 + words * 2));
+      const answeredCount = logicalQuestions.filter(q => q.answer.trim().length > 0).length;
+      const bonus = (currentPromptState.examples ? 2 : 0) + (currentPromptState.strict ? 2 : 0) + (currentPromptState.xml ? 1 : 0);
+      const afterScore = Math.min(99, 86 + Math.min(answeredCount, 6) * 2 + bonus);
+      return { beforeScore, afterScore, answeredCount };
+    }
+
+    function generateMasterPrompt() {
+      currentPromptState = { examples: false, xml: false, strict: false, hinglish: false };
+      currentMasterPrompt = buildMasterPromptText(currentPromptState);
+      renderStep3();
+
+      saveHistoryItem({
+        id: "pf2_" + Date.now(),
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        rawPrompt: currentRawPrompt,
+        agent: selectedAgent,
+        masterPrompt: currentMasterPrompt
+      });
+
+      goToStep(3);
+    }
+
+    function applyRefiner(type) {
+      if (!currentMasterPrompt) return;
+      currentPromptState[type] = !currentPromptState[type];
+      currentMasterPrompt = buildMasterPromptText(currentPromptState);
+      renderStep3();
+      const labelMap = {
+        examples: currentPromptState.examples ? "Concrete examples added!" : "Examples removed.",
+        xml: currentPromptState.xml ? "Converted to XML tag structure!" : "Switched back to Markdown headers.",
+        strict: currentPromptState.strict ? "Stricter verification guardrails added!" : "Standard rules restored.",
+        hinglish: currentPromptState.hinglish ? "Prompt adapted into structured Hinglish!" : "Prompt restored to crisp English."
+      };
+      showToast(labelMap[type] || "Prompt updated!", "success");
+    }
+
+    function renderStep3() {
+      const { beforeScore, afterScore, answeredCount } = computeScores();
+      const agentGuide = AGENT_GUIDES[selectedAgent] || AGENT_GUIDES["ChatGPT / Gemini / Claude"];
+
+      document.getElementById("before-score-label").textContent = `${beforeScore}% Clarity`;
+      document.getElementById("before-score-bar").style.width = `${beforeScore}%`;
+      document.getElementById("before-prompt-preview").textContent = `"${currentRawPrompt}"`;
+
+      document.getElementById("after-score-label").textContent = `${afterScore}% Agent Ready`;
+      document.getElementById("after-score-bar").style.width = `${afterScore}%`;
+
+      const badges = [
+        "Expert Role Assigned",
+        answeredCount > 0 ? `${answeredCount} User Specs Applied` : "Smart Defaults Applied",
+        "Step-by-Step Workflow",
+        "Anti-Placeholder Rules"
+      ];
+      if (currentPromptState.examples) badges.push("Few-Shot Examples");
+      if (currentPromptState.xml) badges.push("XML Tag Schema");
+      if (currentPromptState.strict) badges.push("Strict Self-Audit");
+      if (currentPromptState.hinglish) badges.push("Hinglish Format");
+
+      document.getElementById("upgrades-applied-row").innerHTML = badges
+        .map(b => `<span class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 font-medium">✓ ${escapeHtml(b)}</span>`)
+        .join("");
+
+      const refinerKeys = ["examples", "xml", "strict", "hinglish"];
+      document.querySelectorAll(".refine-btn").forEach((btn, idx) => {
+        const key = refinerKeys[idx];
+        const active = Boolean(currentPromptState[key]);
+        btn.classList.toggle("bg-indigo-600/35", active);
+        btn.classList.toggle("border-indigo-400", active);
+        btn.classList.toggle("text-white", active);
+      });
+
+      document.getElementById("raw-prompt-code").textContent = currentMasterPrompt;
+      document.getElementById("output-formatted-view").innerHTML = formatBlueprint(currentMasterPrompt);
+      document.getElementById("agent-protip-text").textContent = agentGuide.tip;
+
+      switchOutputTab(activeOutputTab);
+    }
+
+    function formatBlueprint(text) {
+      const escaped = escapeHtml(text);
+      const lines = escaped.split("\n");
+      let html = "";
+      let inList = false;
+
+      lines.forEach(line => {
+        const t = line.trim();
+        if (!t) {
+          if (inList) { html += "</ul>"; inList = false; }
+          return;
+        }
+        const styled = t
+          .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+          .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono text-xs">$1</code>');
+
+        if (/^&lt;\/?[a-zA-Z0-9_-]+&gt;$/.test(t)) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<div class="mt-2 font-mono text-xs font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/25 px-2.5 py-1 rounded-lg inline-block">${t}</div>`;
+        } else if (styled.startsWith("### ") || styled.startsWith("## ") || styled.startsWith("# ")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h4 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-300 pt-3 pb-1 border-b border-slate-800">${styled.replace(/^#+\s/, "")}</h4>`;
+        } else if (styled.startsWith("- ") || styled.startsWith("* ")) {
+          if (!inList) { html += '<ul class="list-disc pl-5 space-y-1.5 text-slate-300 text-xs sm:text-sm">'; inList = true; }
+          html += `<li>${styled.slice(2)}</li>`;
+        } else if (/^\d+\.\s/.test(styled)) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<div class="pl-3 border-l-2 border-indigo-500/50 text-slate-200 text-xs sm:text-sm py-0.5">${styled}</div>`;
+        } else if (styled.startsWith("&gt; ")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<blockquote class="p-3 rounded-xl bg-obsidian-950 border-l-4 border-cyan-400 text-cyan-100 font-medium text-xs sm:text-sm">${styled.slice(5)}</blockquote>`;
+        } else {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<p class="text-slate-300 text-xs sm:text-sm leading-relaxed">${styled}</p>`;
+        }
+      });
+
+      if (inList) html += "</ul>";
+      return html;
+    }
+
+    function switchOutputTab(tab) {
+      activeOutputTab = tab;
+      const fTab = document.getElementById("tab-formatted");
+      const rTab = document.getElementById("tab-raw");
+      const fView = document.getElementById("output-formatted-view");
+      const rView = document.getElementById("output-raw-view");
+
+      if (tab === "formatted") {
+        fTab.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white shadow-sm transition-all";
+        rTab.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all";
+        fView.classList.remove("hidden");
+        rView.classList.add("hidden");
+      } else {
+        rTab.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white shadow-sm transition-all";
+        fTab.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all";
+        rView.classList.remove("hidden");
+        fView.classList.add("hidden");
+      }
+    }
+
+    function copyCurrentPrompt() {
+      if (!currentMasterPrompt) return;
+      copyTextSafe(currentMasterPrompt, "Master Prompt copied! Paste it into your AI Agent.");
+
+      const btn = document.getElementById("copy-prompt-btn");
+      const defIcon = document.getElementById("copy-icon-default");
+      const doneIcon = document.getElementById("copy-icon-done");
+      const lbl = document.getElementById("copy-prompt-label");
+
+      btn.classList.remove("bg-emerald-600");
+      btn.classList.add("bg-cyan-600");
+      defIcon.classList.add("hidden");
+      doneIcon.classList.remove("hidden");
+      lbl.textContent = "Copied!";
+
+      setTimeout(() => {
+        btn.classList.add("bg-emerald-600");
+        btn.classList.remove("bg-cyan-600");
+        defIcon.classList.remove("hidden");
+        doneIcon.classList.add("hidden");
+        lbl.textContent = "Copy Advanced Prompt";
+      }, 2200);
+    }
+
+    function resetToNewPrompt() {
+      logicalQuestions = [];
+      currentMasterPrompt = "";
+      deepQuestionsAdded = false;
+      currentPromptState = { examples: false, xml: false, strict: false, hinglish: false };
+      document.getElementById("raw-prompt-input").value = "";
+      document.getElementById("live-lang-badge").textContent = "Auto-Detect";
+      goToStep(1);
+    }
+
+    function loadHistory() {
+      try {
+        promptHistory = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
+      } catch (e) {
+        promptHistory = [];
+      }
+      renderHistory();
+    }
+
+    function saveHistoryItem(item) {
+      promptHistory.unshift(item);
+      if (promptHistory.length > 20) promptHistory = promptHistory.slice(0, 20);
+      try {
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(promptHistory));
+      } catch (e) {}
+      renderHistory();
+    }
+
+    function renderHistory() {
+      document.getElementById("history-count-pill").textContent = promptHistory.length;
+      document.getElementById("history-drawer-count").textContent = `${promptHistory.length} saved prompt${promptHistory.length === 1 ? "" : "s"}`;
+      const box = document.getElementById("history-list-container");
+
+      if (promptHistory.length === 0) {
+        box.innerHTML = `<div class="text-center py-12 text-xs text-slate-500">Abhi tak koi saved prompt nahi hai.</div>`;
+        return;
+      }
+
+      box.innerHTML = promptHistory.map(item => `
+        <div class="p-3.5 rounded-xl bg-obsidian-950 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-semibold">${escapeHtml(item.agent)}</span>
+            <span class="text-slate-500">${escapeHtml(item.time)}</span>
+          </div>
+          <p class="text-xs text-slate-200 line-clamp-2">"${escapeHtml(item.rawPrompt)}"</p>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="loadSavedPrompt('${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600/30 text-cyan-300 text-[11px] font-semibold">Open</button>
+            <button type="button" onclick="copySavedPrompt('${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600/30 text-emerald-300 text-[11px] font-semibold">Copy</button>
+            <button type="button" onclick="deleteSavedPrompt('${escapeHtml(item.id)}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-600/30 text-rose-300 text-[11px] font-semibold" title="Delete">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function loadSavedPrompt(id) {
+      const item = promptHistory.find(h => h.id === id);
+      if (!item) return;
+      currentRawPrompt = item.rawPrompt;
+      selectedAgent = item.agent;
+      currentMasterPrompt = item.masterPrompt;
+      currentDomainKey = detectDomainKey(currentRawPrompt, selectedAgent);
+      logicalQuestions = [];
+      currentPromptState = { examples: false, xml: false, strict: false, hinglish: false };
+      renderAgentSelector();
+      document.getElementById("before-prompt-preview").textContent = `"${currentRawPrompt}"`;
+      document.getElementById("raw-prompt-code").textContent = currentMasterPrompt;
+      document.getElementById("output-formatted-view").innerHTML = formatBlueprint(currentMasterPrompt);
+      document.getElementById("upgrades-applied-row").innerHTML =
+        `<span class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 font-medium">✓ Loaded from History</span>`;
+      toggleHistoryDrawer(false);
+      goToStep(3);
+    }
+
+    function copySavedPrompt(id) {
+      const item = promptHistory.find(h => h.id === id);
+      if (item) copyTextSafe(item.masterPrompt, "Saved Master Prompt copied!");
+    }
+
+    function deleteSavedPrompt(id) {
+      promptHistory = promptHistory.filter(h => h.id !== id);
+      try {
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(promptHistory));
+      } catch (e) {}
+      renderHistory();
+      showToast("Prompt removed from history.", "info");
+    }
+
+    function promptClearHistory() {
+      if (promptHistory.length === 0) return;
+      document.getElementById("clear-history-actions").classList.add("hidden");
+      document.getElementById("clear-history-confirm").classList.remove("hidden");
+    }
+
+    function cancelClearHistory() {
+      document.getElementById("clear-history-confirm").classList.add("hidden");
+      document.getElementById("clear-history-actions").classList.remove("hidden");
+    }
+
+    function confirmClearAllHistory() {
+      promptHistory = [];
+      localStorage.removeItem(STORAGE_KEY_HISTORY);
+      cancelClearHistory();
+      renderHistory();
+      showToast("History cleared.", "info");
+    }
+
+    function toggleHistoryDrawer(open) {
+      const bg = document.getElementById("history-drawer-backdrop");
+      const dr = document.getElementById("history-drawer");
+      if (open) {
+        bg.classList.remove("hidden");
+        dr.classList.remove("translate-x-full");
+      } else {
+        bg.classList.add("hidden");
+        dr.classList.add("translate-x-full");
+        cancelClearHistory();
+      }
+    }
+
+    document.getElementById("raw-prompt-input").addEventListener("input", e => {
+      document.getElementById("live-lang-badge").textContent = detectInputLanguageLabel(e.target.value);
+    });
+
+    document.getElementById("raw-prompt-input").addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        analyzeAndAskQuestions();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderAgentSelector();
+      loadHistory();
+    });
+  </script>
+</body>
+</html>
